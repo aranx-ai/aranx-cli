@@ -1,0 +1,275 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  buildCommands,
+  checkCollisions,
+  flagTypeOf,
+  GenerateError,
+} from '../scripts/generator/commands.ts';
+import { filterSpec } from '../scripts/generator/filter.ts';
+import { deriveAction, groupFromTag, kebab } from '../scripts/generator/naming.ts';
+import { inlineRefs, type JsonObject } from '../scripts/generator/refs.ts';
+import type { CommandDef } from '../src/types.ts';
+
+const upcoming = JSON.parse(
+  readFileSync(new URL('./fixtures/upcoming.json', import.meta.url), 'utf8'),
+) as JsonObject;
+const current = JSON.parse(
+  readFileSync(new URL('../spec/openapi.json', import.meta.url), 'utf8'),
+) as JsonObject;
+
+function find(commands: CommandDef[], operationId: string): CommandDef {
+  const command = commands.find((entry) => entry.operationId === operationId);
+  if (!command) throw new Error(`no command for ${operationId}`);
+  return command;
+}
+
+describe('naming', () => {
+  it('kebab-cases names', () => {
+    expect(kebab('maxDifficulty')).toBe('max-difficulty');
+    expect(kebab('created_after')).toBe('created-after');
+    expect(kebab('If-Match')).toBe('if-match');
+    expect(kebab('websiteId')).toBe('website-id');
+  });
+
+  it('derives the group from the tag', () => {
+    expect(groupFromTag('Website keywords')).toBe('keywords');
+    expect(groupFromTag('Website business memory')).toBe('business-memory');
+    expect(groupFromTag('Website seo')).toBe('seo');
+    expect(groupFromTag('Websites')).toBe('websites');
+    expect(groupFromTag('Organization')).toBe('organization');
+  });
+
+  const action = (
+    method: string,
+    path: string,
+    group: string,
+    listLike = false,
+    siblingMethods: string[] = [],
+  ) => deriveAction({ method, path, group, listLike, siblingMethods });
+
+  it('derives CRUD actions', () => {
+    expect(action('GET', '/v1/websites/{websiteId}/keywords', 'keywords', true)).toBe('list');
+    expect(action('POST', '/v1/websites/{websiteId}/keywords', 'keywords')).toBe('create');
+    expect(action('GET', '/v1/websites/{websiteId}/keywords/{keywordId}', 'keywords')).toBe('get');
+    expect(action('PATCH', '/v1/websites/{websiteId}/keywords/{keywordId}', 'keywords')).toBe(
+      'update',
+    );
+    expect(action('DELETE', '/v1/websites/{websiteId}/keywords/{keywordId}', 'keywords')).toBe(
+      'delete',
+    );
+    expect(action('GET', '/v1/websites', 'websites', true)).toBe('list');
+    expect(action('GET', '/v1/websites/{websiteId}', 'websites')).toBe('get');
+    expect(action('GET', '/v1/websites/{websiteId}/dashboard', 'dashboard')).toBe('get');
+  });
+
+  it('derives subresource actions', () => {
+    expect(action('POST', '/v1/websites/{websiteId}/keywords/{keywordId}/rename', 'keywords')).toBe(
+      'rename',
+    );
+    expect(
+      action('GET', '/v1/websites/{websiteId}/articles/{articleId}/publish-status', 'articles'),
+    ).toBe('publish-status');
+    expect(action('GET', '/v1/websites/{websiteId}/seo/ai-visibility', 'seo')).toBe(
+      'ai-visibility',
+    );
+    expect(
+      action('GET', '/v1/websites/{websiteId}/publishing/webhook/deliveries', 'publishing'),
+    ).toBe('webhook-deliveries');
+    expect(
+      action(
+        'GET',
+        '/v1/websites/{websiteId}/articles/{articleId}/sync-history/{snapshotId}',
+        'articles',
+      ),
+    ).toBe('get-sync-history');
+    expect(
+      action('PATCH', '/v1/websites/{websiteId}/content-settings/images', 'content-settings'),
+    ).toBe('update-images');
+    expect(
+      action('POST', '/v1/websites/{websiteId}/articles/{articleId}/images', 'articles', false, [
+        'GET',
+        'POST',
+      ]),
+    ).toBe('create-images');
+    expect(action('GET', '/v1/me', 'account')).toBe('me');
+  });
+});
+
+describe('filterSpec', () => {
+  it('keeps only x-access operations and the components they reach', () => {
+    const filtered = filterSpec(upcoming);
+    const paths = filtered.paths as JsonObject;
+    expect(paths['/v1/articles']).toBeUndefined();
+    expect(Object.keys(paths)).toContain('/v1/websites/{websiteId}/keywords');
+    const schemas = (filtered.components as JsonObject).schemas as JsonObject;
+    expect(schemas.Unused).toBeUndefined();
+    expect(schemas.Node).toBeDefined();
+    expect(schemas.PageMeta).toBeDefined();
+    expect(((filtered.components as JsonObject).securitySchemes as JsonObject).oauth).toBeDefined();
+    expect((filtered.tags as JsonObject[]).map((tag) => tag.name)).not.toContain('Articles');
+  });
+
+  it('is stable when run on its own output', () => {
+    const once = filterSpec(upcoming);
+    expect(filterSpec(once)).toEqual(once);
+    expect(filterSpec(current)).toEqual(current);
+  });
+});
+
+describe('$ref resolution', () => {
+  it('inlines refs and keeps recursive refs as $ref', () => {
+    const node = inlineRefs(upcoming, { $ref: '#/components/schemas/MemoryPatch' }) as JsonObject;
+    const tree = (node.properties as JsonObject).tree as JsonObject;
+    expect(tree.type).toBe('object');
+    const children = (tree.properties as JsonObject).children as JsonObject;
+    expect(children.items).toEqual({ $ref: '#/components/schemas/Node' });
+  });
+
+  it('classifies flag types through refs, anyOf null, and arrays', () => {
+    expect(flagTypeOf(upcoming, { $ref: '#/components/schemas/KeywordStatus' })).toEqual({
+      type: 'string',
+      enum: ['planned', 'generating', 'generated', 'failed'],
+    });
+    expect(flagTypeOf(upcoming, { anyOf: [{ type: 'integer' }, { type: 'null' }] })).toEqual({
+      type: 'integer',
+      nullable: true,
+    });
+    expect(flagTypeOf(upcoming, { type: ['string', 'null'] })).toEqual({
+      type: 'string',
+      nullable: true,
+    });
+    expect(flagTypeOf(upcoming, { type: 'array', items: { type: 'integer' } })).toEqual({
+      type: 'array',
+      items: 'integer',
+    });
+    expect(flagTypeOf(upcoming, { type: 'object' })).toBeNull();
+  });
+
+  it('builds commands from the upcoming shape with no code change', () => {
+    const { commands, groups } = buildCommands(filterSpec(upcoming));
+    const list = find(commands, 'keywordsList');
+    expect(list).toMatchObject({
+      group: 'keywords',
+      action: 'list',
+      pagination: 'cursor',
+      websiteScoped: true,
+    });
+    expect(list.params.map((param) => param.flag)).toEqual(['limit', 'cursor', 'status']);
+    expect(list.params.find((param) => param.flag === 'status')).toMatchObject({
+      type: 'array',
+      items: 'string',
+      enum: ['planned', 'generating', 'generated', 'failed'],
+    });
+    expect(list.params.find((param) => param.flag === 'limit')).toMatchObject({
+      type: 'integer',
+      default: 25,
+    });
+
+    const create = find(commands, 'keywordsCreate');
+    expect(create.action).toBe('create');
+    expect(create.idempotencyKey).toBe(true);
+    expect(create.etag).toBe(true);
+    expect(create.body?.required).toBe(true);
+    expect(create.body?.requiredFields).toEqual(['keyword']);
+    const flags = create.body!.fields.map((field) => field.flag);
+    expect(flags).toEqual(['dry-run', 'keyword', 'scheduled-date', 'status', 'tags']);
+    expect(create.body!.fields.find((field) => field.flag === 'scheduled-date')?.nullable).toBe(
+      true,
+    );
+    expect(JSON.stringify(create.body!.schema)).not.toContain('$ref');
+
+    expect(find(commands, 'articlesList').pagination).toBe('cursor');
+    expect(find(commands, 'articleImagesList').action).toBe('images');
+    expect(find(commands, 'articleImagesCreate').action).toBe('create-images');
+    expect(find(commands, 'articleImagesCreate').positionals).toEqual(['articleId']);
+    const memory = find(commands, 'businessMemoryUpdate');
+    expect(memory).toMatchObject({ group: 'business-memory', action: 'update', ifMatch: true });
+    expect(memory.body!.fields.map((field) => field.flag)).toEqual(['core-positioning']);
+    expect(find(commands, 'organizationGet')).toMatchObject({
+      group: 'organization',
+      action: 'get',
+      websiteScoped: false,
+    });
+    expect(find(commands, 'organizationMembersList').action).toBe('members');
+    expect(groups.map((group) => group.name)).toEqual([
+      'articles',
+      'business-memory',
+      'keywords',
+      'organization',
+    ]);
+  });
+
+  it('renames a body flag that collides with a parameter flag', () => {
+    const spec = structuredClone(upcoming);
+    const post = ((spec.paths as JsonObject)['/v1/websites/{websiteId}/keywords'] as JsonObject)
+      .post as JsonObject;
+    post.parameters = [{ name: 'status', in: 'query', schema: { type: 'string' } }];
+    const { commands } = buildCommands(filterSpec(spec));
+    const flags = find(commands, 'keywordsCreate').body!.fields.map((field) => field.flag);
+    expect(flags).toContain('body-status');
+  });
+});
+
+describe('pagination detection', () => {
+  it('reads x-pagination, or a cursor parameter with the page envelope', () => {
+    const { commands } = buildCommands(filterSpec(upcoming));
+    expect(find(commands, 'keywordsList').pagination).toBe('cursor');
+    expect(find(commands, 'articlesList').pagination).toBe('cursor');
+    expect(find(commands, 'articleImagesList').pagination).toBe('none');
+  });
+
+  it('detects cursor pagination in the current spec without x-pagination', () => {
+    const { commands } = buildCommands(current);
+    expect(find(commands, 'keywordsList').pagination).toBe('cursor');
+    expect(find(commands, 'websitesList').pagination).toBe('cursor');
+    expect(find(commands, 'publishingWebhookDeliveriesList').pagination).toBe('none');
+  });
+});
+
+describe('collisions', () => {
+  it('fails with a clear error when two operations get the same name', () => {
+    const spec = structuredClone(upcoming);
+    const paths = spec.paths as JsonObject;
+    paths['/v1/websites/{websiteId}/keywords/list'] = {
+      get: {
+        operationId: 'keywordsListAgain',
+        tags: ['Website keywords'],
+        'x-access': 'read',
+        responses: {},
+      },
+    };
+    expect(() => buildCommands(filterSpec(spec))).toThrow(GenerateError);
+    expect(() => buildCommands(filterSpec(spec))).toThrow(
+      /"aranx keywords list" names two operations: keywordsList.*keywordsListAgain/s,
+    );
+  });
+
+  it('accepts an override that resolves the collision', () => {
+    const spec = structuredClone(upcoming);
+    (spec.paths as JsonObject)['/v1/websites/{websiteId}/keywords/list'] = {
+      get: {
+        operationId: 'keywordsListAgain',
+        tags: ['Website keywords'],
+        'x-access': 'read',
+        responses: {},
+      },
+    };
+    const { commands } = buildCommands(filterSpec(spec), {
+      keywordsListAgain: { action: 'list-again' },
+    });
+    expect(find(commands, 'keywordsListAgain').action).toBe('list-again');
+  });
+
+  it('refuses generated names that shadow built-in commands', () => {
+    const base = find(buildCommands(filterSpec(upcoming)).commands, 'organizationGet');
+    expect(() => checkCollisions([{ ...base, group: 'login' }])).toThrow(/built-in/);
+    expect(() => checkCollisions([{ ...base, group: 'websites', action: 'use' }])).toThrow(
+      /built-in/,
+    );
+  });
+
+  it('generates the current spec without collisions', () => {
+    expect(() => buildCommands(current)).not.toThrow();
+  });
+});

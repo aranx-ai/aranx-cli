@@ -1,0 +1,274 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Aranx Public API", "version": "2.0.0" },
+  "servers": [{ "url": "https://api.aranx.com" }],
+  "security": [{ "personalKey": [] }, { "oauth": ["aranx.read"] }],
+  "tags": [
+    { "name": "Website keywords", "description": "Plan keywords." },
+    { "name": "Website articles" },
+    { "name": "Website business memory" },
+    { "name": "Organization" },
+    { "name": "Articles", "description": "Connection API." }
+  ],
+  "paths": {
+    "/v1/articles": {
+      "get": {
+        "operationId": "listArticles",
+        "tags": ["Articles"],
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/v1/websites/{websiteId}/keywords": {
+      "parameters": [{ "$ref": "#/components/parameters/WebsiteId" }],
+      "get": {
+        "operationId": "keywordsList",
+        "tags": ["Website keywords"],
+        "summary": "List keywords",
+        "x-access": "read",
+        "x-pagination": "cursor",
+        "parameters": [
+          { "$ref": "#/components/parameters/Limit" },
+          { "$ref": "#/components/parameters/Cursor" },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/KeywordStatus" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/KeywordPage" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "keywordsCreate",
+        "tags": ["Website keywords"],
+        "summary": "Plan a keyword",
+        "x-access": "write",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": { "$ref": "#/components/requestBodies/KeywordCreate" },
+        "responses": {
+          "201": {
+            "description": "created",
+            "headers": { "ETag": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Keyword" } }
+            }
+          }
+        }
+      }
+    },
+    "/v1/websites/{websiteId}/articles": {
+      "get": {
+        "operationId": "articlesList",
+        "tags": ["Website articles"],
+        "x-access": "read",
+        "parameters": [
+          { "$ref": "#/components/parameters/WebsiteId" },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ArticlePage" } }
+            }
+          }
+        }
+      }
+    },
+    "/v1/websites/{websiteId}/articles/{articleId}/images": {
+      "parameters": [
+        { "$ref": "#/components/parameters/WebsiteId" },
+        {
+          "name": "articleId",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "get": {
+        "operationId": "articleImagesList",
+        "tags": ["Website articles"],
+        "x-access": "read",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "type": "array", "items": { "type": "object" } } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "articleImagesCreate",
+        "tags": ["Website articles"],
+        "x-access": "write",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "url": { "type": "string" } },
+                "required": ["url"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "created" } }
+      }
+    },
+    "/v1/websites/{websiteId}/business-memory": {
+      "parameters": [{ "$ref": "#/components/parameters/WebsiteId" }],
+      "patch": {
+        "operationId": "businessMemoryUpdate",
+        "tags": ["Website business memory"],
+        "x-access": "write",
+        "parameters": [{ "name": "If-Match", "in": "header", "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/MemoryPatch" } }
+          }
+        },
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/v1/organization": {
+      "get": {
+        "operationId": "organizationGet",
+        "tags": ["Organization"],
+        "x-access": "read",
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/v1/organization/members": {
+      "get": {
+        "operationId": "organizationMembersList",
+        "tags": ["Organization"],
+        "x-access": "read",
+        "responses": { "200": { "description": "ok" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "personalKey": { "type": "http", "scheme": "bearer" },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.aranx.com/oauth/authorize",
+            "tokenUrl": "https://api.aranx.com/oauth/token",
+            "scopes": { "aranx.read": "Read", "aranx.write": "Write" }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "WebsiteId": {
+        "name": "websiteId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 }
+      },
+      "Cursor": { "name": "cursor", "in": "query", "schema": { "type": "string" } },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "schema": { "type": "string" }
+      }
+    },
+    "requestBodies": {
+      "KeywordCreate": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/KeywordCreate" } }
+        }
+      }
+    },
+    "schemas": {
+      "KeywordStatus": {
+        "type": "string",
+        "enum": ["planned", "generating", "generated", "failed"]
+      },
+      "Keyword": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "keyword": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/KeywordStatus" }
+        }
+      },
+      "KeywordPage": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Keyword" } },
+          "nextCursor": { "type": ["string", "null"] },
+          "hasMore": { "type": "boolean" }
+        }
+      },
+      "ArticlePage": {
+        "allOf": [
+          { "$ref": "#/components/schemas/PageMeta" },
+          {
+            "type": "object",
+            "properties": { "data": { "type": "array", "items": { "type": "object" } } }
+          }
+        ]
+      },
+      "PageMeta": {
+        "type": "object",
+        "properties": {
+          "nextCursor": { "type": ["string", "null"] },
+          "hasMore": { "type": "boolean" }
+        }
+      },
+      "KeywordCreate": {
+        "type": "object",
+        "required": ["keyword"],
+        "properties": {
+          "keyword": { "type": "string", "description": "The search phrase." },
+          "scheduledDate": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "status": { "$ref": "#/components/schemas/KeywordStatus" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "dryRun": { "type": "boolean" },
+          "steering": { "$ref": "#/components/schemas/Steering" }
+        }
+      },
+      "Steering": {
+        "type": "object",
+        "properties": { "instructions": { "type": ["string", "null"] } }
+      },
+      "MemoryPatch": {
+        "type": "object",
+        "properties": {
+          "corePositioning": { "type": "string" },
+          "tree": { "$ref": "#/components/schemas/Node" }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "properties": {
+          "tag": { "type": "string" },
+          "children": { "type": "array", "items": { "$ref": "#/components/schemas/Node" } }
+        }
+      },
+      "Unused": { "type": "string" }
+    }
+  }
+}
