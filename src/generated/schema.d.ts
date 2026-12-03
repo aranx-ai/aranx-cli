@@ -20,6 +20,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the organization
+         * @description Get the organization you are an admin of: name, admin count, and its subscription summary (trial, active, past due). Use it for billing questions. Fails with 403 organization_admin_required when you are not an admin of an organization.
+         */
+        get: operations["accountOrganizationGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organization/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List admins
+         * @description List the admins of your organization and the pending admin invites. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.
+         */
+        get: operations["adminsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organization/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get subscription status
+         * @description Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it before costly work to check that a website is paid or in trial. Fails with 403 when you are not an admin of an organization.
+         */
+        get: operations["billingSubscriptionsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites": {
         parameters: {
             query?: never;
@@ -57,7 +117,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Rename a website
+         * @description Rename a website. Pass websiteId and name. Article and keyword generation use the name as the brand name, and the app and emails show it. Names need not be unique. Fails with 409 context_run_active while Aranx sets up or refreshes Business Memory. Returns the saved name, trimmed. Undo: rename it again.
+         */
+        patch: operations["websitesRename"];
         trace?: never;
     };
     "/v1/websites/{websiteId}/articles": {
@@ -94,7 +158,11 @@ export interface paths {
         get: operations["articlesGet"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete an article
+         * @description Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass websiteId and articleId. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use unpublish_article.
+         */
+        delete: operations["articlesDelete"];
         options?: never;
         head?: never;
         /**
@@ -102,6 +170,86 @@ export interface paths {
          * @description Edit an article. Read it with get_article first and send only the fields to change: title, metaTitle, metaDescription, slug (unique in the website), or content (the whole body) with contentFormat markdown or html. Pass the etag as ifMatch: a stale etag fails with 412. Keep image urls to keep images. Returns the article with a new etag. On an API connection with webhooks on, the save sends article.updated, which the receiver can apply at once. When the answer has cms.pendingPush true, call repush_article. An article with no CMS post yet goes live with publish_article. Undo: send the old values.
          */
         patch: operations["articlesUpdate"];
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set article categories
+         * @description Set the CMS categories of one article. Pass websiteId, articleId, and 1 to 3 categories {id, name, slug} from list_categories; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with repush_article if the article is live.
+         */
+        put: operations["articlesCategoriesUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/cms-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the CMS version
+         * @description Read the version of an article on its CMS: title, plain text, and hSeen, the hash use_aranx_version needs. For a post that is not live it is the draft, and live is false. Use it when check_cms_sync returns state choose, to compare both sides before you pick one.
+         */
+        get: operations["articlesCmsSyncLive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make an article a draft
+         * @description Make an article a draft, in Aranx and on the connected CMS. Pass websiteId and articleId. A published post leaves the live site. Undo: publish_article.
+         */
+        post: operations["articlesSetDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish an article
+         * @description Push one article to the connected WordPress, Shopify, Webflow, or Wix site, as a published post or a draft. Pass websiteId, articleId, and status. The post goes live on the customer's site. Undo: unpublish_article (keeps it as a draft) or delete_article. Next: get_publish_status for the live URL.
+         */
+        post: operations["publishingArticlesPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/websites/{websiteId}/articles/{articleId}/publish-status": {
@@ -138,6 +286,66 @@ export interface paths {
          * @description Send the Aranx version of an article to its connected CMS when cms.pendingPush is true, for example after update_article. Pass websiteId and articleId. Works for a published article, and for a draft or scheduled one when draft sync is on. On a synced CMS the push stops with a conflict when the CMS holds edits Aranx has not imported, instead of overwriting them. It replaces the post on the live site and cannot be undone from Aranx. Returns message and partial.
          */
         post: operations["articlesRepush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reschedule an article
+         * @description Move a scheduled article to another future date and time, on Aranx and on the connected CMS. Pass websiteId, articleId, and scheduledDate (ISO). Undo: reschedule it again or unschedule_article.
+         */
+        post: operations["articlesReschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a trashed article
+         * @description Restore a trashed article as a draft. Pass websiteId and articleId of an article with status TRASH. Next: publish_article or schedule_article to put it live again. Undo: delete_article, which cannot be undone.
+         */
+        post: operations["articlesRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule an article
+         * @description Schedule a local or draft article to publish on the connected CMS at a future date and time. Pass websiteId, articleId, and scheduledDate (ISO). The CMS publishes it then. Undo: unschedule_article, or reschedule_article to change the time.
+         */
+        post: operations["articlesSchedule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -204,6 +412,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/articles/{articleId}/sync-history/{snapshotId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore a sync snapshot
+         * @description Put back the version stored at a CMS sync checkpoint (title, body, slug, description, meta fields) and push it to the CMS. Pass websiteId, articleId, snapshotId, and current.base from get_article_sync_snapshot; it fails with 409 when the article changed since. pushed is false when the push could not run; the article then keeps the version as an edit not on the CMS yet. Undo: restore the checkpoint of the version before.
+         */
+        post: operations["articlesCmsSyncRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/articles/{articleId}/sync-pause": {
         parameters: {
             query?: never;
@@ -224,6 +452,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/articles/{articleId}/sync/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the CMS sync again
+         * @description Read the article from the CMS again after a fix. state is synced when Aranx imported it, paused when Aranx still cannot read part of it, or choose when the article also has Aranx edits: then call keep_cms_version or use_aranx_version (both sides changed), or repush_article (only Aranx changed). Pass websiteId and articleId. Undo an import with restore_article_sync_version.
+         */
+        post: operations["articlesCmsSyncCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/sync/keep-cms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep the CMS version
+         * @description Resolve a sync conflict for the CMS: drop the Aranx edits of the article that are not on the CMS yet, and import the live CMS version. Pass websiteId and articleId. The dropped edits stay in list_article_sync_history, so restore_article_sync_version can bring them back.
+         */
+        post: operations["articlesCmsSyncKeepCms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/sync/mark-checked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the CMS save checked
+         * @description Clear the notice that the CMS saved a change while Aranx was writing the article. Call it after the person checked the post on the CMS. Pass websiteId and articleId. Changes no content.
+         */
+        post: operations["articlesCmsSyncMarkChecked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/sync/use-aranx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use the Aranx version
+         * @description Resolve a sync conflict for Aranx: overwrite the CMS version with the Aranx version. Pass websiteId, articleId, and hSeen, the hash get_cms_version returned. A draft stays unpublished. When the CMS changed since, nothing is written and liveChanged is true. Undo: restore_article_sync_version with the checkpoint of the CMS version.
+         */
+        post: operations["articlesCmsSyncUseAranx"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unpublish an article
+         * @description Unpublish a published article on the connected CMS and keep it as a draft in Aranx. Pass websiteId and articleId. The post leaves the live site at once. Undo: publish_article.
+         */
+        post: operations["articlesUnpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/unschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unschedule an article
+         * @description Cancel the schedule of an article and turn it back into a draft, on Aranx and on the connected CMS. Pass websiteId and articleId. Undo: schedule_article.
+         */
+        post: operations["articlesUnschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/articles/{articleId}/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the article webhook
+         * @description Send an article.published webhook that asks the receiver of an API connection (a custom site) to publish the article or save it as a draft. Pass websiteId, articleId, and requestedStatus. The receiver decides what it does; Aranx cannot undo it. Next: list_webhook_deliveries to see the result.
+         */
+        post: operations["publishingArticlesSendWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/business-memory": {
         parameters: {
             query?: never;
@@ -233,11 +601,119 @@ export interface paths {
         };
         /**
          * Get the business memory
-         * @description Get a website's business memory: brand basics, positioning, products, customers, competitors, and the fields a person edited. memory is null until the first research run writes it.
+         * @description Get the business memory of one website: brand basics, positioning, products, customers, competitors, and the fields a person edited. memory is null until the first research run writes it. Generation uses it for every article. Next: update_business_memory to correct a field.
          */
         get: operations["businessMemoryGet"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update the business memory
+         * @description Overwrite business memory fields with your own values: positioning, ideal customer, pain points, product overview, features, pricing, audience, selling points, similar brands, and topics to avoid. Fields you omit keep their value, and later research runs keep yours. Fails with 409 while a research run locks edits. Undo: reset_business_memory_field returns a field to the researched value.
+         */
+        patch: operations["knowledgeOverridesUpdate"];
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/basics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update brand basics
+         * @description Update the brand basics of a website: name, business category, content language, target country, and blog URL. Omitted fields stay as they are. They steer every new article and keyword. Undo: send the old values.
+         */
+        patch: operations["knowledgeBasicsUpdate"];
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a customer profile
+         * @description Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Undo: remove_customer_profile.
+         */
+        post: operations["knowledgeCustomersCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/customers/{profileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update a customer profile
+         * @description Replace the fields of one ideal customer profile. Pass websiteId, profileId and expectedRevision from get_business_memory, and every field; regions are kept when omitted. Undo: send the old values.
+         */
+        put: operations["knowledgeCustomersUpdate"];
+        post?: never;
+        /**
+         * Remove a customer profile
+         * @description Remove one ideal customer profile. Pass profileId and expectedRevision from get_business_memory. It is archived, so keywords keep their audience link. A website keeps at least one profile. It cannot be restored through the API; add_customer_profile creates a new one.
+         */
+        delete: operations["knowledgeCustomersRemove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/edit-lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the edit lock
+         * @description Check whether a research run locks the business memory edits of a website now. lockedBy names the run kind (INITIAL_ONBOARDING, ADMIN_SCOPED, or REFRESH), or is null when edits are open. Edits fail with 409 while it is set. Poll get_research_status until the run ends.
+         */
+        get: operations["knowledgeResearchEditLock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/fields/{field}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset a business memory field
+         * @description Drop your value for one business memory field, so it shows the value research found again. Pass websiteId and the field. Your value is lost, but get_business_memory_history keeps it.
+         */
+        post: operations["knowledgeOverridesReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -253,11 +729,31 @@ export interface paths {
         };
         /**
          * Get business memory history
-         * @description Get the history of business memory fields: what research found, when it last filled each field, and every change a person made since, newest first.
+         * @description Get the history of business memory fields: what research found, when it last filled each field, and every change a person made since, newest first, with the value before and after. Pass websiteId and the fields to read.
          */
         get: operations["businessMemoryHistory"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/keep-edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep business memory edits
+         * @description Keep your values for business memory fields and drop the different values the last research run found for them. Pass websiteId and the fields. The dropped research values stay in get_business_memory_history.
+         */
+        post: operations["knowledgeUpdatesDismiss"];
         delete?: never;
         options?: never;
         head?: never;
@@ -273,11 +769,31 @@ export interface paths {
         };
         /**
          * Get the research run
-         * @description Get the state of the website's research run, step by step. run is null when the website has no run. Poll while run.isActive is true.
+         * @description Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. When a step failed, call retry_research.
          */
         get: operations["businessMemoryResearch"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/business-memory/research/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry the research run
+         * @description Restart the failed research run of a website from the step that failed. Pass websiteId. The run calls paid research providers, takes minutes, and cannot be undone. Fields a person edited keep their values. Next: poll get_research_status.
+         */
+        post: operations["knowledgeResearchRetry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -317,11 +833,35 @@ export interface paths {
          */
         get: operations["categoriesList"];
         put?: never;
-        post?: never;
+        /**
+         * Create a category
+         * @description Create a blog category on a website connected through the Aranx API (a custom site). Pass websiteId, name, and optionally slug and parent. Other CMS types manage categories in their own admin. Returns the category. Undo: rename it with update_category; categories cannot be deleted here.
+         */
+        post: operations["categoriesCreate"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a category
+         * @description Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass websiteId, categoryId from list_categories, and the fields to change. Undo: send the old values.
+         */
+        patch: operations["categoriesUpdate"];
         trace?: never;
     };
     "/v1/websites/{websiteId}/collections": {
@@ -357,7 +897,11 @@ export interface paths {
          */
         get: operations["knowledgeCompetitorsList"];
         put?: never;
-        post?: never;
+        /**
+         * Add a competitor
+         * @description Add a competitor to the business memory of a website. Pass websiteId, url, and optionally name and description. The next research run collects its content and rankings. Undo: remove_competitor.
+         */
+        post: operations["knowledgeCompetitorsAdd"];
         delete?: never;
         options?: never;
         head?: never;
@@ -378,6 +922,74 @@ export interface paths {
         get: operations["knowledgeCompetitorsGet"];
         put?: never;
         post?: never;
+        /**
+         * Remove a competitor
+         * @description Delete one competitor and its research. A website keeps at least 5 competitors. This cannot be undone; add_competitor adds it back without the old research.
+         */
+        delete: operations["knowledgeCompetitorsRemove"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a competitor
+         * @description Update one competitor: pass url, and name or description to change. Changing its url drops the rankings stored for the old address; the next research run collects new ones. Undo: send the old values.
+         */
+        patch: operations["knowledgeCompetitorsUpdate"];
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/competitors/{competitorId}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct competitor research
+         * @description Correct the product research of one competitor: overview, how they stand out, pricing, audience, features, strengths, weaknesses, use cases, and user pain points. Fields you omit keep their value, and later research runs keep yours. Undo: restore_competitor_research.
+         */
+        patch: operations["knowledgeCompetitorsResearchUpdate"];
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/competitors/{competitorId}/research/keep-edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep competitor research edits
+         * @description Keep your values for research fields of a competitor and drop the different values the last research run found for them. The dropped values stay in get_competitor_research_history.
+         */
+        post: operations["knowledgeCompetitorsResearchUpdatesDismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/competitors/{competitorId}/research/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore competitor research
+         * @description Drop your values for research fields of a competitor, so they show what research found again. Pass websiteId, competitorId, and fields. Your values stay in get_competitor_research_history.
+         */
+        post: operations["knowledgeCompetitorsResearchRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -504,6 +1116,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/formats/{formatKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set a format level
+         * @description Set how often new articles use one format: OFTEN, SOMETIMES, or OFF. Pass the category and revision from get_format_mix; a stale revision fails with 409. Shares follow from the levels (OFTEN counts 3, SOMETIMES 1). OFF affects only new keywords; planned keywords keep their format. Every format OFF pauses keyword generation. Undo: set the old level.
+         */
+        patch: operations["formatsSetLevel"];
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/ideas": {
         parameters: {
             query?: never;
@@ -616,6 +1248,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List website members
+         * @description List who can reach one website: the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. Pass websiteId. Read-only; members are managed in the app.
+         */
+        get: operations["membersList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/products": {
         parameters: {
             query?: never;
@@ -676,6 +1328,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/publishing/connection/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test the CMS connection
+         * @description Check that Aranx can reach the CMS of a website now, and save the result on the connection. Pass websiteId. Use it when a publish fails. Returns whether the connection works and the error. Changes no content.
+         */
+        post: operations["publishingConnectionTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/publishing/indexnow": {
         parameters: {
             query?: never;
@@ -685,11 +1357,51 @@ export interface paths {
         };
         /**
          * Get the IndexNow setup
-         * @description Get the IndexNow setup of a website connected through the Aranx API: the key, the key file each host must serve at its root, and whether Aranx found it. indexNow is null when IndexNow is off or the website has no active API connection.
+         * @description Get the IndexNow setup of a website connected through the Aranx API (a custom site). Pass websiteId. Returns indexNow with key, keyFile (the file each host serves at its root), and hosts with their status (not_set_up, verified, or failing), last checks, and lastError. indexNow is null when IndexNow is off or the website has no active API connection. Use it when IndexNow pings fail or to tell a developer which key file to host.
          */
         get: operations["indexNowGet"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/publishing/method": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the publishing method
+         * @description Set how new articles reach the CMS: PUBLISH publishes at once, DRAFT saves a draft, MANUAL waits for a person. Pass websiteId and publishingMethod. Applies to articles written after the change. Undo: set the old method.
+         */
+        put: operations["publishingSettingsUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/publishing/publish-local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish local articles
+         * @description Publish every local article that was written before the CMS was connected. Needs the PUBLISH method (set_publishing_method). Returns the published, failed, and blocked counts. Each post goes live on the customer's site; undo one by one with unpublish_article.
+         */
+        post: operations["publishingLocalArticlesPublish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -756,6 +1468,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/publishing/webhook/deliveries/{deliveryLogId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend a webhook delivery
+         * @description Send a logged webhook delivery again, with the current article data, and return the new delivery result. Pass websiteId and deliveryLogId from list_webhook_deliveries. The receiver acts on it again; Aranx cannot undo that.
+         */
+        post: operations["publishingWebhookDeliveriesResend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/publishing/webhook/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test webhook
+         * @description Send a signed test event to the webhook URL of an API connection and return the delivery result (status, response code, error). Pass websiteId. Use it to check a receiver. The test event changes no article.
+         */
+        post: operations["publishingWebhookTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/websites/{websiteId}/schedule": {
         parameters: {
             query?: never;
@@ -809,9 +1561,49 @@ export interface paths {
         };
         /**
          * List backlinks
-         * @description List the website's backlinks from the last weekly sync, strongest first, a page at a time. status is ready once a sync finished, syncing before the first one ends, and trial while a trial waits to convert (trials do not sync). Fails with 409 backlinks_off when the website does not track backlinks.
+         * @description List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends and trial while a trial waits to convert. Filter with state (live or lost). Pages of 25: pass nextCursor as cursor. Fails with 409 backlinks_off when the website does not track backlinks.
          */
         get: operations["backlinksList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/seo/bing-webmaster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Bing Webmaster Tools
+         * @description Get the Bing Webmaster Tools state of a website: not connected, reconnect, site missing, unverified (with the verification values), or ready with its sitemaps, URL quota, and submitted article URLs. Connect Bing in the app when it is not connected.
+         */
+        get: operations["seoBingWebmasterGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/websites/{websiteId}/seo/search-console": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the Search Console report
+         * @description Get the Search Console state of a website and, once a property is picked, its performance report from Google: clicks, impressions, CTR, and position over time, top queries, and top pages. Connect Search Console in the app when it is not connected.
+         */
+        get: operations["seoSearchConsoleGet"];
         put?: never;
         post?: never;
         delete?: never;
@@ -844,6 +1636,588 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Article: {
+            /** @description CMS categories. The first is the primary one. */
+            categories: {
+                id: string;
+                name: string;
+                slug: string;
+            }[];
+            cms: {
+                /** @description Aranx holds edits that are not on the CMS yet. Push the article to send them. */
+                pendingPush: boolean;
+                /** @description The post ID on the CMS. Null before the first publish. */
+                postId: string | null;
+            };
+            /** @description The body. A string for markdown and html. For json, an array of nodes: a text string, or { tag, attributes?, children? }. Article images appear with their url; keep the url to keep the image. */
+            content: string | unknown[];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The excerpt the CMS shows in lists. */
+            description: string | null;
+            /** @description The version of the article. Send it as If-Match (or ifMatch) to edit it safely. */
+            etag: string;
+            /**
+             * @description The format of content.
+             * @enum {string}
+             */
+            format: "markdown" | "html" | "json";
+            /** Format: uuid */
+            id: string;
+            /** @description The cover first, then the body images. */
+            images: {
+                alt: string;
+                /** @description The cover image. It is not in the body. */
+                featured: boolean;
+                /** Format: uuid */
+                id: string;
+                url: string;
+            }[];
+            /** @description The search keyword the article targets. */
+            keyword: string | null;
+            /** @description The planned keyword that produced the article. get_keyword (GET /v1/websites/{websiteId}/keywords/{keywordId}) returns its steering: instructions, links with their kinds, and products. */
+            keywordId: string | null;
+            metaDescription: string;
+            metaTitle: string;
+            publishedAt: string | null;
+            scheduledAt: string | null;
+            slug: string | null;
+            /**
+             * @description LOCAL: in Aranx only. DRAFT, PENDING, PRIVATE, SCHEDULED, PUBLISHED: the post state on the CMS. TRASH: deleted.
+             * @enum {string}
+             */
+            status: "LOCAL" | "DRAFT" | "PENDING" | "PRIVATE" | "SCHEDULED" | "PUBLISHED" | "TRASH";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description The live URL on the CMS. Null before the first publish. */
+            url: string | null;
+            /** @description Generation warnings on the article. Read the article to see them in warnings. */
+            warningCount: number;
+            /** @description What generation could not do as the steering asked. Empty arrays when nothing is wrong. Fix a link with update_article: add [anchor](url) to the body. */
+            warnings: {
+                /** @description Links from the keyword steering that the article must hold (internal, reference, affiliate, sponsored) but does not hold as set. reason missing: no link points to the url. reason anchor_text: the url is linked, but never with the requested anchor. */
+                unresolvedRequiredLinks: {
+                    anchor: string | null;
+                    /** @enum {string} */
+                    kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
+                    /** @enum {string} */
+                    reason: "missing" | "anchor_text";
+                    url: string;
+                }[];
+            };
+            /** Format: uuid */
+            websiteId: string;
+        };
+        ArticleActionResult: {
+            /** Format: uuid */
+            articleId: string;
+            /** @description What happened, in one sentence. */
+            message: string;
+        };
+        ArticleListItem: {
+            /** Format: uuid */
+            id: string;
+            /** @description The search keyword the article targets. */
+            keyword: string | null;
+            publishedAt: string | null;
+            slug: string | null;
+            /**
+             * @description LOCAL: in Aranx only. DRAFT, PENDING, PRIVATE, SCHEDULED, PUBLISHED: the post state on the CMS. TRASH: deleted.
+             * @enum {string}
+             */
+            status: "LOCAL" | "DRAFT" | "PENDING" | "PRIVATE" | "SCHEDULED" | "PUBLISHED" | "TRASH";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description The live URL on the CMS. Null before the first publish. */
+            url: string | null;
+            /** @description Generation warnings on the article. Read the article to see them in warnings. */
+            warningCount: number;
+        };
+        ArticleListItemPage: {
+            data: components["schemas"]["ArticleListItem"][];
+            hasMore: boolean;
+            /** @description Pass it as cursor to get the next page. */
+            nextCursor: string | null;
+        };
+        ArticleScheduleResult: {
+            /** Format: uuid */
+            articleId: string;
+            /** @description What happened, in one sentence. */
+            message: string;
+            /**
+             * Format: date-time
+             * @description When the CMS publishes the article, as sent.
+             */
+            scheduledDate: string;
+        };
+        BusinessMemory: {
+            competitors: components["schemas"]["Competitor"][];
+            /** @description The memory fields. Values a person saved replace what research found. */
+            context: {
+                /** @description Other brands with a similar name, so articles do not confuse them. Null before research looked. */
+                brandsWithSimilarNames: {
+                    description: string;
+                    name: string;
+                    website_url: string;
+                }[] | null;
+                contentAngleOpportunities: {
+                    angle: string;
+                    rationale: string;
+                }[];
+                corePositioning: string | null;
+                /** @description Topics articles must avoid. */
+                excludedTopics: string[];
+                idealCustomerProfile: string | null;
+                /** @description Where the product or service is available. Empty means unknown, not worldwide. */
+                productCoverage: {
+                    /** @description ISO 3166-1 alpha-2 code of the country, or of the country that contains the place. */
+                    countryCode?: string;
+                    /** @enum {string} */
+                    level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
+                    place: string;
+                }[];
+                productKeyFeatures: string[];
+                productOverview: string | null;
+                productPricingModel: string | null;
+                productTargetAudience: string | null;
+                productUniqueSellingPoints: string[];
+                searchIntentClusters: string[];
+                seedTerms: string[];
+                trendingTopics: string[];
+                userPainPoints: string[];
+                userSearchPatterns: string[];
+            };
+            /** @description Pass it as `expectedRevision` to a business memory write. The write fails with revision_conflict when someone changed the memory since. */
+            contextRevision?: number;
+            /** @description The active ideal customer profiles. */
+            idealCustomerProfiles: {
+                description: string;
+                goals: string[];
+                id: string;
+                label: string;
+                painPoints: string[];
+                /** @description Where the readers live or work. Empty means worldwide. */
+                regions: {
+                    /** @description ISO 3166-1 alpha-2 code of the country, or of the country that contains the place. */
+                    countryCode?: string;
+                    /** @enum {string} */
+                    level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
+                    place: string;
+                }[];
+                revision: number;
+                role: string | null;
+            }[];
+            /** @description The newest change to each field someone changed. */
+            lastEdits: {
+                [key: string]: components["schemas"]["FieldLastEdit"];
+            };
+            /** @description Values the last research run found that differ from a person's value, by field. knowledge.updates.dismiss keeps the person's values. */
+            pendingUpdates?: {
+                [key: string]: components["schemas"]["FieldPendingUpdate"];
+            };
+            /** @description For each editable field, whether a person saved its value. */
+            provenance: {
+                [key: string]: boolean;
+            };
+            website: {
+                blogUrl: string | null;
+                businessCategory: ("ECOMMERCE" | "SAAS" | "LOCAL" | "BLOG" | "MARKETPLACE" | "OTHER") | null;
+                contentLanguage: string | null;
+                id: string;
+                name: string;
+                targetCountry: string | null;
+                /**
+                 * Format: date-time
+                 * @description Pass it as `expectedUpdatedAt` to knowledge.basics.update.
+                 */
+                updatedAt?: string;
+                url: string;
+            };
+        };
+        BusinessMemoryHistory: {
+            /** @description When research last filled the fields. Null before the first run. */
+            autoFilledAt: string | null;
+            /** @description What research filled in each requested field. */
+            autoFilledValues: {
+                [key: string]: unknown;
+            };
+            /** @description Changes to the requested fields, newest first. At most 50. */
+            entries: {
+                /** Format: date-time */
+                createdAt: string;
+                /** @description Who made the change. Null for research and for a deleted user. */
+                editor: {
+                    /** @description Null for a user without an email. */
+                    email: string | null;
+                    isYou: boolean;
+                } | null;
+                /** @enum {string} */
+                field: "corePositioning" | "idealCustomerProfile" | "userPainPoints" | "productOverview" | "productKeyFeatures" | "productPricingModel" | "productTargetAudience" | "productUniqueSellingPoints" | "productCoverage" | "brandsWithSimilarNames" | "excludedTopics";
+                id: string;
+                /**
+                 * @description EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
+                 * @enum {string}
+                 */
+                kind: "EDITED" | "RESTORED" | "RESEARCH";
+                /** @description The value before the change, as stored. Null when it was empty. */
+                previousValue?: unknown;
+                /** @description The value after the change, as stored. Null when it was empty. */
+                value?: unknown;
+            }[];
+            /** @description The website research read to fill the fields. */
+            sourceUrl: string;
+        };
+        CatalogStatus: {
+            /** @description Collections that are not deleted. 0 unless connected. */
+            collectionCount: number;
+            /** @description Aranx can read the products of the Shopify store. */
+            connected: boolean;
+            /** @description The website publishes to Shopify. */
+            isShopify: boolean;
+            /** @description When the last product sync finished, ISO 8601. */
+            lastSyncedAt: string | null;
+            /** @description Active products that are not deleted. 0 unless connected. */
+            productCount: number;
+        };
+        CmsCategory: {
+            /** @description Posts in the category, when the CMS reports it. */
+            count?: number;
+            /** @description CMS category ID */
+            id: number;
+            name: string;
+            /** @description Parent category ID. 0 or absent for a top category. */
+            parent?: number;
+            slug: string;
+        };
+        Collection: {
+            handle: string;
+            id: string;
+            imageUrl: string | null;
+            /** @description Products in the collection, as Shopify counts them. */
+            productsCount: number | null;
+            title: string;
+        };
+        CollectionPage: {
+            data: components["schemas"]["Collection"][];
+            hasMore: boolean;
+            /** @description Pass it as cursor to get the next page. */
+            nextCursor: string | null;
+        };
+        Competitor: {
+            category: string | null;
+            competitiveStrengths: string[];
+            competitiveWeaknesses: string[];
+            /** @description How sure research is that it competes, from 0 to 1. */
+            confidence: number;
+            /** @description When research last analyzed its articles. Absent when you read one competitor. */
+            contentAnalysisCompletedAt?: string | null;
+            /** @description When research last fetched one of its articles. Absent when you read one competitor. */
+            contentEvidenceCollectedAt?: string | null;
+            /** @description When research last filled the product research fields. */
+            deepResearchCompletedAt: string | null;
+            description: string | null;
+            /** @description Why the website's approach is better, and for whom. */
+            differentiationAngle: string | null;
+            /** @description Research fields a person corrected. The values above include the corrections. */
+            editedResearchFields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
+            id: string;
+            keyFeatures: string[];
+            name: string | null;
+            pricingApproach: string | null;
+            primaryUseCases: string[];
+            productOverview: string | null;
+            /** @description Why it competes with the website. */
+            relationshipReason: string | null;
+            /** @description The newest change to each research field. Set when you read one competitor. */
+            researchLastEdits?: {
+                [key: string]: components["schemas"]["FieldLastEdit"];
+            };
+            /** @description Research values that differ from a correction, by field. */
+            researchPendingUpdates?: {
+                [key: string]: components["schemas"]["FieldPendingUpdate"];
+            };
+            /** @description Pass it as `expectedRevision` to a competitor write. The write fails with revision_conflict when someone changed it since. */
+            revision?: number;
+            targetAudience: string | null;
+            url: string;
+            /** @description What Aranx uses the competitor for. */
+            usageTypes: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
+            userPainPoints: string[];
+        };
+        CompetitorDetail: {
+            competitor: components["schemas"]["Competitor"];
+            contentResearch: {
+                /** @description The latest analysis of its content. Null before the first one. */
+                analysis: {
+                    audienceIntents: string[];
+                    /** Format: date-time */
+                    completedAt: string;
+                    confidence: number;
+                    contentGaps: string[];
+                    coverageEndedAt: string | null;
+                    coverageStartedAt: string | null;
+                    editorialPositioning: string;
+                    editorialStrengths: string[];
+                    /** @description Articles the analysis read. */
+                    evidenceCount: number;
+                    opportunities: string[];
+                    recurringFormats: {
+                        description: string;
+                        evidenceEntryIds: string[];
+                        name: string;
+                    }[];
+                    recurringTopics: string[];
+                } | null;
+                /** @description Up to 20 fetched articles, newest first. The articles the analysis cites when it has one. */
+                articles: {
+                    chosenContentAt: string | null;
+                    contentKind: string | null;
+                    id: string;
+                    title: string;
+                    url: string;
+                    wordCountEstimate: number | null;
+                }[];
+                /** @description Articles research found on its site. */
+                discoveredCount: number;
+                failedCount: number;
+                fetchedCount: number;
+                latestFetchedAt: string | null;
+                rankedKeywords: {
+                    /** @description Keywords it ranks for that research stored. */
+                    keywordCount: number;
+                    /** @description Up to 12 keywords that bring it the most traffic. */
+                    topKeywords: {
+                        keyword: string;
+                        rank: number;
+                        searchVolume: number | null;
+                    }[];
+                };
+                /**
+                 * @description ANALYZED: research analyzed its articles. EVIDENCE_COLLECTED: articles are fetched but not analyzed. PENDING: a research run will analyze them. NOT_ANALYZED: no articles yet. NOT_APPLICABLE: the competitor is not used as strategy evidence.
+                 * @enum {string}
+                 */
+                status: "ANALYZED" | "EVIDENCE_COLLECTED" | "PENDING" | "NOT_ANALYZED" | "NOT_APPLICABLE";
+                /** @description The website's content strategies its articles support, with how many of its articles each one uses. */
+                strategyContributions: {
+                    articleCount: number;
+                    description: string;
+                    id: string;
+                    name: string;
+                }[];
+            };
+            /** @description How many competitors the website has. */
+            totalCompetitors: number;
+        };
+        FieldLastEdit: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Null for a deleted user. */
+            editorEmail: string | null;
+            /** @description The user who made that change. Null after the user is deleted. */
+            editorId: string | null;
+            /**
+             * @description The newest change of any kind. EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
+             * @enum {string}
+             */
+            kind: "EDITED" | "RESTORED" | "RESEARCH";
+            /** @description The newest change a person made. Null when only research did. */
+            personKind: ("EDITED" | "RESTORED") | null;
+        };
+        FieldPendingUpdate: {
+            /** @description The value research found. The person value stays until someone picks one. */
+            found: string | string[];
+            /** @description When research found it, as an ISO 8601 time. */
+            foundAt: string;
+            /** @description The host research read, for example `example.com`. */
+            source: string;
+            /** @description The person's value: text, or list items. */
+            yours: string | string[];
+        };
+        Idea: {
+            /** @description An article of this website already targets the phrase: one of its keywords is the phrase, or its title contains it (phrases of 3 words or more). A text match, not a meaning match. */
+            alreadyCovered: boolean;
+            /** @description The plan already holds this keyword (keywordId). */
+            alreadyPlanned: boolean;
+            coveredBy: {
+                /** Format: uuid */
+                articleId: string;
+                title: string;
+            } | null;
+            /** @description Average cost per click, USD. */
+            cpc: number | null;
+            /** @description Keyword difficulty, 0 (easy) to 100 (hard). */
+            difficulty: number | null;
+            /** @description informational: learn. navigational: find a site. commercial: compare before buying. transactional: buy now. */
+            intent: ("informational" | "navigational" | "commercial" | "transactional") | null;
+            keyword: string;
+            /** @description The planned keyword. GET /v1/websites/{websiteId}/keywords/{keywordId}. */
+            keywordId: string | null;
+            /** @description Average monthly Google searches in the website market. */
+            searchVolume: number | null;
+        };
+        Keyword: {
+            /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
+            articleId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description SEO difficulty 0 to 100, when known. */
+            difficulty: number | null;
+            /** @description The version of the keyword. Send it as If-Match (or ifMatch) with steering.links. */
+            etag: string;
+            /** @description Article format, such as comparison. Null: generation picks one. */
+            formatKey: string | null;
+            generation: {
+                completedAt: string | null;
+                startedAt: string | null;
+            };
+            /** Format: uuid */
+            id: string;
+            /** @description informational, commercial, or transactional, when known. */
+            intent: string | null;
+            keyword: string;
+            /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
+            scheduledDate: string | null;
+            /** @description Monthly Google searches, when known. */
+            searchVolume: number | null;
+            /** @description Zero-based publication time slot of the day. */
+            slotPosition: number | null;
+            /**
+             * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
+             * @enum {string}
+             */
+            source: "USER" | "AI" | "CMS";
+            /**
+             * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
+             * @enum {string}
+             */
+            status: "planned" | "generating" | "generated" | "failed";
+            steering: {
+                imageCount: number;
+                /** @description What the writer follows: angle, audience, points to cover. */
+                instructions: string | null;
+                links: {
+                    anchor: string | null;
+                    /** @enum {string} */
+                    kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
+                    /** @description The page title, when Aranx could read the page. */
+                    title: string | null;
+                    url: string;
+                }[];
+                /** @description Featured Shopify products. Null: none. */
+                products: {
+                    /** @description The selected collection (mode collection). */
+                    collection: {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                    } | null;
+                    /** @description The selected products, in order (mode products). A dry run also lists the products of a collection that generation would feature now; generation ranks them by the keyword, so the final ones can differ. */
+                    products: {
+                        /** @description False when the product is no longer active in the catalog. Generation skips it. */
+                        active: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        /** @description The product's main photo. */
+                        imageUrl: string | null;
+                        title: string;
+                        /** @description The product page the article links to. Null when the product is not on the online store; generation skips it. */
+                        url: string | null;
+                    }[];
+                    selection: {
+                        /** @constant */
+                        mode: "products";
+                        productIds: string[];
+                    } | {
+                        /** Format: uuid */
+                        collectionId: string;
+                        /** @default 4 */
+                        max: number;
+                        /** @constant */
+                        mode: "collection";
+                    } | {
+                        /** @default 4 */
+                        max: number;
+                        /** @constant */
+                        mode: "auto";
+                    };
+                } | null;
+            };
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        KeywordListItem: {
+            /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
+            articleId: string | null;
+            /** @description Article format, such as comparison. Null: generation picks one. */
+            formatKey: string | null;
+            /** Format: uuid */
+            id: string;
+            keyword: string;
+            /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
+            scheduledDate: string | null;
+            /** @description Zero-based publication time slot of the day. */
+            slotPosition: number | null;
+            /**
+             * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
+             * @enum {string}
+             */
+            source: "USER" | "AI" | "CMS";
+            /**
+             * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
+             * @enum {string}
+             */
+            status: "planned" | "generating" | "generated" | "failed";
+            steering: {
+                hasInstructions: boolean;
+                /** @description Images uploaded in the app. */
+                imageCount: number;
+                linkCount: number;
+                /** @description The product selection mode. Null: no featured products. */
+                productMode: ("products" | "collection" | "auto") | null;
+            };
+        };
+        KeywordListItemPage: {
+            data: components["schemas"]["KeywordListItem"][];
+            hasMore: boolean;
+            /** @description Pass it as cursor to get the next page. */
+            nextCursor: string | null;
+        };
+        Me: {
+            /** @description The credential of this request and its caps. Your access is the lower of the caps and your role. */
+            credential: {
+                /**
+                 * @description read: this credential runs read operations only. write: it runs what your role allows.
+                 * @enum {string}
+                 */
+                access: "read" | "write";
+                /** @description The API key ID, or the OAuth grant ID. Null for a session. */
+                id: string | null;
+                /**
+                 * @description How the caller signed this request: a session, an API key, or an OAuth access token of a connected app.
+                 * @enum {string}
+                 */
+                type: "session" | "api-key" | "oauth";
+                /** @description The websites this credential reaches. Null: every website you can read. */
+                websiteIds: string[] | null;
+            };
+            /** @description The organization you are an admin of. Null otherwise. */
+            organization: {
+                companyName: string | null;
+                id: string;
+            } | null;
+            user: {
+                email: string | null;
+                id: string;
+                image: string | null;
+            };
+            websites: components["schemas"]["Website"][];
+        };
+        MessageResult: {
+            /** @description What happened, in one sentence. */
+            message: string;
+        };
         /** @description RFC 9457 problem details. `code` is stable; `detail` and `hint` say what to do next. */
         Problem: {
             /**
@@ -871,6 +2245,256 @@ export interface components {
              * @description The docs page of the code: https://docs.aranx.com/errors/<code>.
              */
             type: string;
+        };
+        Product: {
+            currency: string | null;
+            featuredImageUrl: string | null;
+            handle: string;
+            id: string;
+            priceMax: string | null;
+            /** @description Lowest variant price as decimal text, such as "24.5". */
+            priceMin: string | null;
+            productType: string | null;
+            status: ("ACTIVE" | "DRAFT" | "ARCHIVED") | null;
+            title: string;
+            /** @description Public product page. Null when no shop domain is known. */
+            url: string | null;
+            vendor: string | null;
+        };
+        ProductDetail: {
+            collections: {
+                handle: string;
+                id: string;
+                title: string;
+            }[];
+            currency: string | null;
+            /** @description Plain text. */
+            description: string | null;
+            featuredImageUrl: string | null;
+            handle: string;
+            id: string;
+            images: {
+                altText: string | null;
+                height: number | null;
+                url: string;
+                width: number | null;
+            }[];
+            priceMax: string | null;
+            /** @description Lowest variant price as decimal text, such as "24.5". */
+            priceMin: string | null;
+            productType: string | null;
+            status: ("ACTIVE" | "DRAFT" | "ARCHIVED") | null;
+            tags: string[];
+            title: string;
+            totalInventory: number | null;
+            /** @description Public product page. Null when no shop domain is known. */
+            url: string | null;
+            /** @description Every variant of the product. */
+            variantCount: number;
+            /** @description The first 50 variants. */
+            variants: {
+                availableForSale: boolean | null;
+                compareAtPrice: string | null;
+                id: string;
+                price: string | null;
+                sku: string | null;
+                title: string | null;
+            }[];
+            vendor: string | null;
+        };
+        ProductPage: {
+            data: components["schemas"]["Product"][];
+            hasMore: boolean;
+            /** @description Pass it as cursor to get the next page. */
+            nextCursor: string | null;
+        };
+        ResearchRun: {
+            completedAt: string | null;
+            /** @description The caller asked for an email when the run ends. */
+            completionEmailRequested: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            dispatchAttempts: number;
+            /** @description The run has not ended. Poll while true. */
+            isActive: boolean;
+            isTerminal: boolean;
+            lastDispatchError: string | null;
+            /** @description Aranx could not reach the workflow service, so the state may be old. */
+            reconnecting: boolean;
+            runId: string;
+            startedAt: string | null;
+            /** @enum {string} */
+            status: "DISPATCH_PENDING" | "QUEUED" | "RUNNING" | "ACTION_REQUIRED" | "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "FAILED" | "TERMINATED" | "UNKNOWN";
+            /** @description In run order. */
+            steps: {
+                attemptCount: number;
+                completedAt: string | null;
+                currentAttempt: number | null;
+                errorCode: string | null;
+                errorMessage: string | null;
+                label: string;
+                ordinal: number;
+                /** @description The step's result. `data` differs per step. */
+                output: {
+                    artifactRefs?: {
+                        key: string;
+                        kind: string;
+                    }[];
+                    data: {
+                        [key: string]: unknown;
+                    };
+                    editableFields: string[];
+                    /** @enum {string} */
+                    outcome: "completed" | "completed_with_warnings" | "skipped";
+                    persistedRecords: {
+                        entityType: string;
+                        ids: string[];
+                    }[];
+                    /** @constant */
+                    schemaVersion: 1;
+                    /** @enum {string} */
+                    stepKey: "initialize-run" | "acquire-website-snapshot" | "detect-site-settings" | "start-backlink-sync" | "extract-brand-style" | "extract-brand-positioning" | "extract-product-profile" | "check-similar-brands" | "discover-competitor-portfolio" | "research-competitors" | "collect-competitor-keywords" | "synthesize-audiences" | "generate-strategy" | "generate-initial-keywords" | "generate-first-article" | "finalize-run";
+                    warnings: {
+                        code: string;
+                        message: string;
+                    }[];
+                } | null;
+                required: boolean;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "PENDING" | "RUNNING" | "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "SKIPPED" | "ACTION_REQUIRED" | "FAILED";
+                /** @enum {string} */
+                stepKey: "initialize-run" | "acquire-website-snapshot" | "detect-site-settings" | "start-backlink-sync" | "extract-brand-style" | "extract-brand-positioning" | "extract-product-profile" | "check-similar-brands" | "discover-competitor-portfolio" | "research-competitors" | "collect-competitor-keywords" | "synthesize-audiences" | "generate-strategy" | "generate-initial-keywords" | "generate-first-article" | "finalize-run";
+                /** @enum {string} */
+                uiGroupKey: "website-scan" | "brand-product" | "competitors" | "audiences" | "strategy" | "initial-keywords" | "first-article";
+            }[];
+            terminalErrorMessage: string | null;
+            websiteId: string;
+            workflowInstanceId: string | null;
+            workflowName: string;
+            workflowVersionId: string | null;
+        };
+        RevisionResult: {
+            /** @description What happened, in one sentence. */
+            message: string;
+            /** @description The revision after the write. Pass it as expectedRevision to the next write. Null when the write did not report one. */
+            revision: number | null;
+        };
+        Schedule: {
+            /** @description The next open slots, in order. A keyword planned without scheduledDate takes the first one. */
+            nextFreeSlots: {
+                /** @description Publication day, YYYY-MM-DD. */
+                date: string;
+                /** @description Zero-based publication time slot of the day. */
+                slotPosition: number;
+                /** @description Local publication time of the slot (HH:mm), in timezone. */
+                time: string | null;
+            }[];
+            paused: boolean;
+            pausedAt: string | null;
+            /** @description ISO weekdays that get articles: 1 is Monday, 7 is Sunday. */
+            publicationDays: number[];
+            /** @description Local publication times (HH:mm). */
+            timeSlots: string[];
+            timezone: string | null;
+        };
+        ScheduleSummary: {
+            paused: boolean;
+            pausedAt: string | null;
+            /** @description ISO weekdays that get articles: 1 is Monday, 7 is Sunday. */
+            publicationDays: number[];
+            /** @description Local publication times (HH:mm). */
+            timeSlots: string[];
+            timezone: string | null;
+        };
+        SubscriptionSummary: {
+            /** @description A website of the organization is paid or in trial. */
+            hasActiveSubscription: boolean;
+            hasUsedTrial: boolean;
+            isPastDue: boolean;
+            isTrialing: boolean;
+            trialEndsAt: string | null;
+            trialingWebsiteCancelAtPeriodEnd: boolean;
+            trialingWebsiteId: string | null;
+        };
+        WebhookDeliveryResult: {
+            /** @description The receiver accepted the delivery. */
+            delivered: boolean;
+            durationMs: number | null;
+            message: string;
+            /** @description The HTTP status of the receiver. Null when it did not answer. */
+            responseCode: number | null;
+            /** @description The delivery status Aranx logged. Null when none was logged. */
+            status: string | null;
+        };
+        Website: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The owning organization of a website shared with you. Null for your own organization's websites. */
+            organizationName: string | null;
+            permissions: components["schemas"]["WebsitePermissions"];
+            /**
+             * @description ADMIN: admin of the owning organization. MANAGER: reads and writes. VIEWER: reads.
+             * @enum {string}
+             */
+            role: "ADMIN" | "MANAGER" | "VIEWER";
+            url: string;
+        };
+        WebsiteDetail: {
+            contentLanguage: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The owning organization of a website shared with you. Null for your own organization's websites. */
+            organizationName: string | null;
+            permissions: components["schemas"]["WebsitePermissions"];
+            platform: components["schemas"]["WebsitePlatform"];
+            /**
+             * @description ADMIN: admin of the owning organization. MANAGER: reads and writes. VIEWER: reads.
+             * @enum {string}
+             */
+            role: "ADMIN" | "MANAGER" | "VIEWER";
+            schedule: components["schemas"]["ScheduleSummary"];
+            /** @description ACTIVE and TRIALING websites generate and publish. Others are read-only until billing is fixed in the app. */
+            subscriptionStatus: string;
+            targetCountry: string | null;
+            url: string;
+        };
+        WebsitePage: {
+            data: components["schemas"]["Website"][];
+            hasMore: boolean;
+            /** @description Pass it as cursor to get the next page. */
+            nextCursor: string | null;
+        };
+        /** @description What this caller may do on the website, with its key caps. */
+        WebsitePermissions: {
+            read: boolean;
+            /** @description Whether this caller may change the website: the role allows it and the key is not read-only. */
+            write: boolean;
+        };
+        WebsitePlatform: {
+            /** @description The connected CMS. Null when no CMS is connected. */
+            cmsType: ("WORDPRESS" | "SHOPIFY" | "API" | "WEBFLOW" | "WIX") | null;
+            /** @description A CMS is connected and active, so articles publish. */
+            connected: boolean;
+            /** @description Set for a Shopify store. Null for every other CMS. */
+            shopify: {
+                catalog: {
+                    lastSyncAt: string | null;
+                    /** @description Active products in the synced catalog. */
+                    productCount: number;
+                    /**
+                     * @description not_connected: the store did not grant product access; reconnect Shopify in the app. syncing: the first sync runs. ready: products are available. error: the last sync failed.
+                     * @enum {string}
+                     */
+                    status: "not_connected" | "syncing" | "ready" | "error";
+                };
+                shopDomain: string | null;
+            } | null;
+            siteUrl: string | null;
         };
     };
     responses: never;
@@ -903,51 +2527,293 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accountOrganizationGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": {
-                        /** @description The credential of this request and its caps. Your access is the lower of the caps and your role. */
-                        credential: {
-                            /**
-                             * @description read: this credential runs read operations only. write: it runs what your role allows.
-                             * @enum {string}
-                             */
-                            access: "read" | "write";
-                            /** @description The API key ID, or the OAuth grant ID. Null for a session. */
-                            id: string | null;
-                            /**
-                             * @description How the caller signed this request: a session, an API key, or an OAuth access token of a connected app.
-                             * @enum {string}
-                             */
-                            type: "session" | "api-key" | "oauth";
-                            /** @description The websites this credential reaches. Null: every website you can read. */
-                            websiteIds: string[] | null;
-                        };
-                        /** @description The organization you are an admin of. Null otherwise. */
-                        organization: {
-                            companyName: string | null;
-                            id: string;
-                        } | null;
-                        user: {
+                        adminCount: number;
+                        companyName: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        id: string;
+                        subscription: components["schemas"]["SubscriptionSummary"];
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    adminsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        admins: {
                             email: string | null;
                             id: string;
+                            /** @description Avatar URL. */
                             image: string | null;
-                        };
+                            /** Format: date-time */
+                            joinedAt: string;
+                        }[];
+                        currentUserId: string;
+                        /** @description Pending admin invites. */
+                        invites: {
+                            email: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            id: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billingSubscriptionsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        summary: components["schemas"]["SubscriptionSummary"];
+                        /** @description Every website of the organization, oldest first. */
                         websites: {
-                            /** Format: uuid */
+                            billingInterval: string | null;
+                            cancelAtPeriodEnd: boolean;
+                            currentPeriodEnd: string | null;
+                            currentPeriodStart: string | null;
                             id: string;
                             name: string;
-                            /** @description The owning organization of a website shared with you. Null for your own organization's websites. */
-                            organizationName: string | null;
-                            /** @description What this caller may do on the website, with its key caps. */
-                            permissions: {
-                                read: boolean;
-                                /** @description Whether this caller may change the website: the role allows it and the key is not read-only. */
-                                write: boolean;
-                            };
-                            /**
-                             * @description ADMIN: admin of the owning organization. MANAGER: reads and writes. VIEWER: reads.
-                             * @enum {string}
-                             */
-                            role: "ADMIN" | "MANAGER" | "VIEWER";
+                            planSlug: string | null;
+                            scheduledCancellation: string | null;
+                            /** @description A billing change Stripe has not confirmed yet. */
+                            stripePendingAction: ("ADDING" | "CANCELLING" | "DOWNGRADING" | "INTERVAL_CHANGE") | null;
+                            subscriptionCurrency: string | null;
+                            /** @enum {string} */
+                            subscriptionStatus: "PENDING_ACTIVATION" | "ACTIVE" | "TRIALING" | "PAST_DUE" | "PENDING_CANCELLATION" | "CANCELLED";
                             url: string;
                         }[];
                     };
@@ -963,7 +2829,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1037,30 +2903,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            /** @description The owning organization of a website shared with you. Null for your own organization's websites. */
-                            organizationName: string | null;
-                            /** @description What this caller may do on the website, with its key caps. */
-                            permissions: {
-                                read: boolean;
-                                /** @description Whether this caller may change the website: the role allows it and the key is not read-only. */
-                                write: boolean;
-                            };
-                            /**
-                             * @description ADMIN: admin of the owning organization. MANAGER: reads and writes. VIEWER: reads.
-                             * @enum {string}
-                             */
-                            role: "ADMIN" | "MANAGER" | "VIEWER";
-                            url: string;
-                        }[];
-                        hasMore: boolean;
-                        /** @description Pass it as cursor to get the next page. */
-                        nextCursor: string | null;
-                    };
+                    "application/json": components["schemas"]["WebsitePage"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -1073,7 +2916,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1144,61 +2987,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        contentLanguage: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: uuid */
-                        id: string;
-                        name: string;
-                        /** @description The owning organization of a website shared with you. Null for your own organization's websites. */
-                        organizationName: string | null;
-                        /** @description What this caller may do on the website, with its key caps. */
-                        permissions: {
-                            read: boolean;
-                            /** @description Whether this caller may change the website: the role allows it and the key is not read-only. */
-                            write: boolean;
-                        };
-                        platform: {
-                            /** @description The connected CMS. Null when no CMS is connected. */
-                            cmsType: ("WORDPRESS" | "SHOPIFY" | "API" | "WEBFLOW" | "WIX") | null;
-                            /** @description A CMS is connected and active, so articles publish. */
-                            connected: boolean;
-                            /** @description Set for a Shopify store. Null for every other CMS. */
-                            shopify: {
-                                catalog: {
-                                    lastSyncAt: string | null;
-                                    /** @description Active products in the synced catalog. */
-                                    productCount: number;
-                                    /**
-                                     * @description not_connected: the store did not grant product access; reconnect Shopify in the app. syncing: the first sync runs. ready: products are available. error: the last sync failed.
-                                     * @enum {string}
-                                     */
-                                    status: "not_connected" | "syncing" | "ready" | "error";
-                                };
-                                shopDomain: string | null;
-                            } | null;
-                            siteUrl: string | null;
-                        };
-                        /**
-                         * @description ADMIN: admin of the owning organization. MANAGER: reads and writes. VIEWER: reads.
-                         * @enum {string}
-                         */
-                        role: "ADMIN" | "MANAGER" | "VIEWER";
-                        schedule: {
-                            paused: boolean;
-                            pausedAt: string | null;
-                            /** @description ISO weekdays that get articles: 1 is Monday, 7 is Sunday. */
-                            publicationDays: number[];
-                            /** @description Local publication times (HH:mm). */
-                            timeSlots: string[];
-                            timezone: string | null;
-                        };
-                        /** @description ACTIVE and TRIALING websites generate and publish. Others are read-only until billing is fixed in the app. */
-                        subscriptionStatus: string;
-                        targetCountry: string | null;
-                        url: string;
-                    };
+                    "application/json": components["schemas"]["WebsiteDetail"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -1211,7 +3000,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1233,6 +3022,123 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    websitesRename: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The new name. */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The saved name, trimmed. */
+                        name: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -1293,31 +3199,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: {
-                            /** Format: uuid */
-                            id: string;
-                            /** @description The search keyword the article targets. */
-                            keyword: string | null;
-                            publishedAt: string | null;
-                            slug: string | null;
-                            /**
-                             * @description LOCAL: in Aranx only. DRAFT, PENDING, PRIVATE, SCHEDULED, PUBLISHED: the post state on the CMS. TRASH: deleted.
-                             * @enum {string}
-                             */
-                            status: "LOCAL" | "DRAFT" | "PENDING" | "PRIVATE" | "SCHEDULED" | "PUBLISHED" | "TRASH";
-                            title: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /** @description The live URL on the CMS. Null before the first publish. */
-                            url: string | null;
-                            /** @description Generation warnings on the article. Read the article to see them in warnings. */
-                            warningCount: number;
-                        }[];
-                        hasMore: boolean;
-                        /** @description Pass it as cursor to get the next page. */
-                        nextCursor: string | null;
-                    };
+                    "application/json": components["schemas"]["ArticleListItemPage"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -1330,7 +3212,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1407,79 +3289,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description CMS categories. The first is the primary one. */
-                        categories: {
-                            id: string;
-                            name: string;
-                            slug: string;
-                        }[];
-                        cms: {
-                            /** @description Aranx holds edits that are not on the CMS yet. Push the article to send them. */
-                            pendingPush: boolean;
-                            /** @description The post ID on the CMS. Null before the first publish. */
-                            postId: string | null;
-                        };
-                        /** @description The body. A string for markdown and html. For json, an array of nodes: a text string, or { tag, attributes?, children? }. Article images appear with their url; keep the url to keep the image. */
-                        content: string | unknown[];
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** @description The excerpt the CMS shows in lists. */
-                        description: string | null;
-                        /** @description The version of the article. Send it as If-Match (or ifMatch) to edit it safely. */
-                        etag: string;
-                        /**
-                         * @description The format of content.
-                         * @enum {string}
-                         */
-                        format: "markdown" | "html" | "json";
-                        /** Format: uuid */
-                        id: string;
-                        /** @description The cover first, then the body images. */
-                        images: {
-                            alt: string;
-                            /** @description The cover image. It is not in the body. */
-                            featured: boolean;
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                        }[];
-                        /** @description The search keyword the article targets. */
-                        keyword: string | null;
-                        /** @description The planned keyword that produced the article. get_keyword (GET /v1/websites/{websiteId}/keywords/{keywordId}) returns its steering: instructions, links with their kinds, and products. */
-                        keywordId: string | null;
-                        metaDescription: string;
-                        metaTitle: string;
-                        publishedAt: string | null;
-                        scheduledAt: string | null;
-                        slug: string | null;
-                        /**
-                         * @description LOCAL: in Aranx only. DRAFT, PENDING, PRIVATE, SCHEDULED, PUBLISHED: the post state on the CMS. TRASH: deleted.
-                         * @enum {string}
-                         */
-                        status: "LOCAL" | "DRAFT" | "PENDING" | "PRIVATE" | "SCHEDULED" | "PUBLISHED" | "TRASH";
-                        title: string;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        /** @description The live URL on the CMS. Null before the first publish. */
-                        url: string | null;
-                        /** @description Generation warnings on the article. Read the article to see them in warnings. */
-                        warningCount: number;
-                        /** @description What generation could not do as the steering asked. Empty arrays when nothing is wrong. Fix a link with update_article: add [anchor](url) to the body. */
-                        warnings: {
-                            /** @description Links from the keyword steering that the article must hold (internal, reference, affiliate, sponsored) but does not hold as set. reason missing: no link points to the url. reason anchor_text: the url is linked, but never with the requested anchor. */
-                            unresolvedRequiredLinks: {
-                                anchor: string | null;
-                                /** @enum {string} */
-                                kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
-                                /** @enum {string} */
-                                reason: "missing" | "anchor_text";
-                                url: string;
-                            }[];
-                        };
-                        /** Format: uuid */
-                        websiteId: string;
-                    };
+                    "application/json": components["schemas"]["Article"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -1492,7 +3302,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1514,6 +3324,121 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesDelete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        articleId: string;
+                        /** @description CMS deletes that failed. The article is gone from Aranx anyway. */
+                        cmsErrors: string[];
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -1593,79 +3518,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description CMS categories. The first is the primary one. */
-                        categories: {
-                            id: string;
-                            name: string;
-                            slug: string;
-                        }[];
-                        cms: {
-                            /** @description Aranx holds edits that are not on the CMS yet. Push the article to send them. */
-                            pendingPush: boolean;
-                            /** @description The post ID on the CMS. Null before the first publish. */
-                            postId: string | null;
-                        };
-                        /** @description The body. A string for markdown and html. For json, an array of nodes: a text string, or { tag, attributes?, children? }. Article images appear with their url; keep the url to keep the image. */
-                        content: string | unknown[];
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** @description The excerpt the CMS shows in lists. */
-                        description: string | null;
-                        /** @description The version of the article. Send it as If-Match (or ifMatch) to edit it safely. */
-                        etag: string;
-                        /**
-                         * @description The format of content.
-                         * @enum {string}
-                         */
-                        format: "markdown" | "html" | "json";
-                        /** Format: uuid */
-                        id: string;
-                        /** @description The cover first, then the body images. */
-                        images: {
-                            alt: string;
-                            /** @description The cover image. It is not in the body. */
-                            featured: boolean;
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                        }[];
-                        /** @description The search keyword the article targets. */
-                        keyword: string | null;
-                        /** @description The planned keyword that produced the article. get_keyword (GET /v1/websites/{websiteId}/keywords/{keywordId}) returns its steering: instructions, links with their kinds, and products. */
-                        keywordId: string | null;
-                        metaDescription: string;
-                        metaTitle: string;
-                        publishedAt: string | null;
-                        scheduledAt: string | null;
-                        slug: string | null;
-                        /**
-                         * @description LOCAL: in Aranx only. DRAFT, PENDING, PRIVATE, SCHEDULED, PUBLISHED: the post state on the CMS. TRASH: deleted.
-                         * @enum {string}
-                         */
-                        status: "LOCAL" | "DRAFT" | "PENDING" | "PRIVATE" | "SCHEDULED" | "PUBLISHED" | "TRASH";
-                        title: string;
-                        /** Format: date-time */
-                        updatedAt: string;
-                        /** @description The live URL on the CMS. Null before the first publish. */
-                        url: string | null;
-                        /** @description Generation warnings on the article. Read the article to see them in warnings. */
-                        warningCount: number;
-                        /** @description What generation could not do as the steering asked. Empty arrays when nothing is wrong. Fix a link with update_article: add [anchor](url) to the body. */
-                        warnings: {
-                            /** @description Links from the keyword steering that the article must hold (internal, reference, affiliate, sponsored) but does not hold as set. reason missing: no link points to the url. reason anchor_text: the url is linked, but never with the requested anchor. */
-                            unresolvedRequiredLinks: {
-                                anchor: string | null;
-                                /** @enum {string} */
-                                kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
-                                /** @enum {string} */
-                                reason: "missing" | "anchor_text";
-                                url: string;
-                            }[];
-                        };
-                        /** Format: uuid */
-                        websiteId: string;
-                    };
+                    "application/json": components["schemas"]["Article"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -1678,7 +3531,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1730,6 +3583,461 @@ export interface operations {
             };
             /** @description The resource changed since the If-Match ETag. The problem has the current etag. */
             412: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCategoriesUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categories: {
+                        /** @description CMS category ID, as a string of digits */
+                        id: string;
+                        name: string;
+                        slug: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        articleId: string;
+                        /** @description The categories saved, the primary one first. */
+                        categories: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncLive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The CMS name to show, such as WordPress. */
+                        cms: string;
+                        /** @description Pass it as hSeen to articles.cmsSync.useAranx. */
+                        hash: string;
+                        /** @description False when the post is not live and this is its draft. */
+                        live: boolean;
+                        /** @description Webflow: the item waits for the next site publish. */
+                        queued?: boolean;
+                        /** @description The body as plain text, for reading. */
+                        text: string;
+                        title: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesSetDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingArticlesPublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default publish
+                     * @enum {string}
+                     */
+                    status?: "publish" | "draft";
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -1829,7 +4137,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -1929,7 +4237,355 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesReschedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date-time
+                     * @description UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z
+                     */
+                    scheduledDate: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleScheduleResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date-time
+                     * @description UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z
+                     */
+                    scheduledDate: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleScheduleResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2069,7 +4725,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2204,7 +4860,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2329,7 +4985,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2351,6 +5007,133 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                snapshotId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description current.base from articles.cmsSync.snapshot. fieldsHash also checks the slug, description, and meta fields. */
+                    base: {
+                        cmsHash: string | null;
+                        fieldsHash?: string;
+                        localHash: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        articleId: string;
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                        /** @description False when the push to the CMS could not run. The restored version then waits as an edit not on the CMS yet. */
+                        pushed: boolean;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -2443,7 +5226,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2465,6 +5248,816 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncCheck: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        articleId: string;
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                        /**
+                         * @description synced: Aranx imported the post. paused: Aranx still cannot read part of it. choose: both sides changed; pick a version.
+                         * @enum {string}
+                         */
+                        state: "synced" | "paused" | "choose";
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncKeepCms: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncMarkChecked: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesCmsSyncUseAranx: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The hash articles.cmsSync.live returned */
+                    hSeen: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        articleId: string;
+                        /** @description The CMS version changed since you read it, so nothing was written. Read it again. */
+                        liveChanged: boolean;
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesUnpublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    articlesUnschedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleActionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingArticlesSendWebhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                articleId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default published
+                     * @enum {string}
+                     */
+                    requestedStatus?: "published" | "draft";
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -2516,176 +6109,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description Null until the first research run writes it. */
-                        memory: {
-                            competitors: {
-                                category: string | null;
-                                competitiveStrengths: string[];
-                                competitiveWeaknesses: string[];
-                                /** @description How sure research is that it competes, from 0 to 1. */
-                                confidence: number;
-                                /** @description When research last analyzed its articles. Absent when you read one competitor. */
-                                contentAnalysisCompletedAt?: string | null;
-                                /** @description When research last fetched one of its articles. Absent when you read one competitor. */
-                                contentEvidenceCollectedAt?: string | null;
-                                /** @description When research last filled the product research fields. */
-                                deepResearchCompletedAt: string | null;
-                                description: string | null;
-                                /** @description Why the website's approach is better, and for whom. */
-                                differentiationAngle: string | null;
-                                /** @description Research fields a person corrected. The values above include the corrections. */
-                                editedResearchFields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
-                                id: string;
-                                keyFeatures: string[];
-                                name: string | null;
-                                pricingApproach: string | null;
-                                primaryUseCases: string[];
-                                productOverview: string | null;
-                                /** @description Why it competes with the website. */
-                                relationshipReason: string | null;
-                                /** @description The newest change to each research field. Set when you read one competitor. */
-                                researchLastEdits?: {
-                                    [key: string]: {
-                                        /** Format: date-time */
-                                        createdAt: string;
-                                        /** @description Null for a deleted user. */
-                                        editorEmail: string | null;
-                                        /** @description The user who made that change. Null after the user is deleted. */
-                                        editorId: string | null;
-                                        /**
-                                         * @description The newest change of any kind. EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
-                                         * @enum {string}
-                                         */
-                                        kind: "EDITED" | "RESTORED" | "RESEARCH";
-                                        /** @description The newest change a person made. Null when only research did. */
-                                        personKind: ("EDITED" | "RESTORED") | null;
-                                    };
-                                };
-                                /** @description Research values that differ from a correction, by field. */
-                                researchPendingUpdates?: {
-                                    [key: string]: {
-                                        /** @description The value research found. The person value stays until someone picks one. */
-                                        found: string | string[];
-                                        /** @description When research found it, as an ISO 8601 time. */
-                                        foundAt: string;
-                                        /** @description The host research read, for example `example.com`. */
-                                        source: string;
-                                        /** @description The person's value: text, or list items. */
-                                        yours: string | string[];
-                                    };
-                                };
-                                /** @description Pass it as `expectedRevision` to a competitor write. The write fails with revision_conflict when someone changed it since. */
-                                revision?: number;
-                                targetAudience: string | null;
-                                url: string;
-                                /** @description What Aranx uses the competitor for. */
-                                usageTypes: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
-                                userPainPoints: string[];
-                            }[];
-                            /** @description The memory fields. Values a person saved replace what research found. */
-                            context: {
-                                /** @description Other brands with a similar name, so articles do not confuse them. Null before research looked. */
-                                brandsWithSimilarNames: {
-                                    description: string;
-                                    name: string;
-                                    website_url: string;
-                                }[] | null;
-                                contentAngleOpportunities: {
-                                    angle: string;
-                                    rationale: string;
-                                }[];
-                                corePositioning: string | null;
-                                /** @description Topics articles must avoid. */
-                                excludedTopics: string[];
-                                idealCustomerProfile: string | null;
-                                /** @description Where the product or service is available. Empty means unknown, not worldwide. */
-                                productCoverage: {
-                                    /** @description ISO 3166-1 alpha-2 code of the country, or of the country that contains the place. */
-                                    countryCode?: string;
-                                    /** @enum {string} */
-                                    level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
-                                    place: string;
-                                }[];
-                                productKeyFeatures: string[];
-                                productOverview: string | null;
-                                productPricingModel: string | null;
-                                productTargetAudience: string | null;
-                                productUniqueSellingPoints: string[];
-                                searchIntentClusters: string[];
-                                seedTerms: string[];
-                                trendingTopics: string[];
-                                userPainPoints: string[];
-                                userSearchPatterns: string[];
-                            };
-                            /** @description Pass it as `expectedRevision` to a business memory write. The write fails with revision_conflict when someone changed the memory since. */
-                            contextRevision?: number;
-                            /** @description The active ideal customer profiles. */
-                            idealCustomerProfiles: {
-                                description: string;
-                                goals: string[];
-                                id: string;
-                                label: string;
-                                painPoints: string[];
-                                /** @description Where the readers live or work. Empty means worldwide. */
-                                regions: {
-                                    /** @description ISO 3166-1 alpha-2 code of the country, or of the country that contains the place. */
-                                    countryCode?: string;
-                                    /** @enum {string} */
-                                    level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
-                                    place: string;
-                                }[];
-                                revision: number;
-                                role: string | null;
-                            }[];
-                            /** @description The newest change to each field someone changed. */
-                            lastEdits: {
-                                [key: string]: {
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                    /** @description Null for a deleted user. */
-                                    editorEmail: string | null;
-                                    /** @description The user who made that change. Null after the user is deleted. */
-                                    editorId: string | null;
-                                    /**
-                                     * @description The newest change of any kind. EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
-                                     * @enum {string}
-                                     */
-                                    kind: "EDITED" | "RESTORED" | "RESEARCH";
-                                    /** @description The newest change a person made. Null when only research did. */
-                                    personKind: ("EDITED" | "RESTORED") | null;
-                                };
-                            };
-                            /** @description Values the last research run found that differ from a person's value, by field. knowledge.updates.dismiss keeps the person's values. */
-                            pendingUpdates?: {
-                                [key: string]: {
-                                    /** @description The value research found. The person value stays until someone picks one. */
-                                    found: string | string[];
-                                    /** @description When research found it, as an ISO 8601 time. */
-                                    foundAt: string;
-                                    /** @description The host research read, for example `example.com`. */
-                                    source: string;
-                                    /** @description The person's value: text, or list items. */
-                                    yours: string | string[];
-                                };
-                            };
-                            /** @description For each editable field, whether a person saved its value. */
-                            provenance: {
-                                [key: string]: boolean;
-                            };
-                            website: {
-                                blogUrl: string | null;
-                                businessCategory: ("ECOMMERCE" | "SAAS" | "LOCAL" | "BLOG" | "MARKETPLACE" | "OTHER") | null;
-                                contentLanguage: string | null;
-                                id: string;
-                                name: string;
-                                targetCountry: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Pass it as `expectedUpdatedAt` to knowledge.basics.update.
-                                 */
-                                updatedAt?: string;
-                                url: string;
-                            };
-                        } | null;
+                        memory: components["schemas"]["BusinessMemory"] | null;
                     };
                 };
             };
@@ -2699,7 +6123,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2721,6 +6145,828 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeOverridesUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description `contextRevision` from knowledge.get. The write fails with revision_conflict when the memory changed since. */
+                    expectedRevision?: number;
+                    overrides: {
+                        brandsWithSimilarNames?: {
+                            description: string;
+                            name: string;
+                            website_url: string;
+                        }[];
+                        corePositioning?: string;
+                        excludedTopics?: string[];
+                        idealCustomerProfile?: string;
+                        productCoverage?: {
+                            countryCode?: string;
+                            /** @enum {string} */
+                            level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
+                            place: string;
+                        }[];
+                        productKeyFeatures?: string[];
+                        productOverview?: string;
+                        productPricingModel?: string;
+                        productTargetAudience?: string;
+                        productUniqueSellingPoints?: string[];
+                        userPainPoints?: string[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeBasicsUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    blogUrl?: string | null;
+                    businessCategory?: ("ECOMMERCE" | "SAAS" | "LOCAL" | "BLOG" | "MARKETPLACE" | "OTHER") | null;
+                    /** @description Language code, for example `en` or `fr`. */
+                    contentLanguage?: string;
+                    /**
+                     * Format: date-time
+                     * @description `website.updatedAt` from knowledge.get. The write fails with revision_conflict when the website changed since.
+                     */
+                    expectedUpdatedAt?: string;
+                    name?: string;
+                    /** @description Country code, for example `US`. */
+                    targetCountry?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCustomersCreate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    goals: string[];
+                    label: string;
+                    painPoints: string[];
+                    regions?: {
+                        countryCode?: string;
+                        /** @enum {string} */
+                        level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
+                        place: string;
+                    }[];
+                    role: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            201: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCustomersUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                profileId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision: number;
+                    goals: string[];
+                    label: string;
+                    painPoints: string[];
+                    regions?: {
+                        countryCode?: string;
+                        /** @enum {string} */
+                        level: "worldwide" | "multi-country" | "country" | "region" | "city" | "area";
+                        place: string;
+                    }[];
+                    role: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCustomersRemove: {
+        parameters: {
+            query: {
+                /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                expectedRevision: number;
+            };
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                profileId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeResearchEditLock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The kind of research run that locks edits. Null when edits are open. */
+                        lockedBy: ("INITIAL_ONBOARDING" | "ADMIN_SCOPED" | "REFRESH") | null;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeOverridesReset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                field: "corePositioning" | "idealCustomerProfile" | "userPainPoints" | "productOverview" | "productKeyFeatures" | "productPricingModel" | "productTargetAudience" | "productUniqueSellingPoints" | "productCoverage" | "brandsWithSimilarNames" | "excludedTopics";
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -2772,39 +7018,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description When research last filled the fields. Null before the first run. */
-                        autoFilledAt: string | null;
-                        /** @description What research filled in each requested field. */
-                        autoFilledValues: {
-                            [key: string]: unknown;
-                        };
-                        /** @description Changes to the requested fields, newest first. At most 50. */
-                        entries: {
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** @description Who made the change. Null for research and for a deleted user. */
-                            editor: {
-                                /** @description Null for a user without an email. */
-                                email: string | null;
-                                isYou: boolean;
-                            } | null;
-                            /** @enum {string} */
-                            field: "corePositioning" | "idealCustomerProfile" | "userPainPoints" | "productOverview" | "productKeyFeatures" | "productPricingModel" | "productTargetAudience" | "productUniqueSellingPoints" | "productCoverage" | "brandsWithSimilarNames" | "excludedTopics";
-                            id: string;
-                            /**
-                             * @description EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
-                             * @enum {string}
-                             */
-                            kind: "EDITED" | "RESTORED" | "RESEARCH";
-                            /** @description The value before the change, as stored. Null when it was empty. */
-                            previousValue?: unknown;
-                            /** @description The value after the change, as stored. Null when it was empty. */
-                            value?: unknown;
-                        }[];
-                        /** @description The website research read to fill the fields. */
-                        sourceUrl: string;
-                    };
+                    "application/json": components["schemas"]["BusinessMemoryHistory"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -2817,7 +7031,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -2839,6 +7053,121 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeUpdatesDismiss: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                    fields: ("corePositioning" | "idealCustomerProfile" | "userPainPoints" | "productOverview" | "productKeyFeatures" | "productPricingModel" | "productTargetAudience" | "productUniqueSellingPoints" | "productCoverage" | "brandsWithSimilarNames" | "excludedTopics")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -2890,72 +7219,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description Null when the website has no research run. */
-                        run: {
-                            completedAt: string | null;
-                            /** @description The caller asked for an email when the run ends. */
-                            completionEmailRequested: boolean;
-                            /** Format: date-time */
-                            createdAt: string;
-                            dispatchAttempts: number;
-                            /** @description The run has not ended. Poll while true. */
-                            isActive: boolean;
-                            isTerminal: boolean;
-                            lastDispatchError: string | null;
-                            /** @description Aranx could not reach the workflow service, so the state may be old. */
-                            reconnecting: boolean;
-                            runId: string;
-                            startedAt: string | null;
-                            /** @enum {string} */
-                            status: "DISPATCH_PENDING" | "QUEUED" | "RUNNING" | "ACTION_REQUIRED" | "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "FAILED" | "TERMINATED" | "UNKNOWN";
-                            /** @description In run order. */
-                            steps: {
-                                attemptCount: number;
-                                completedAt: string | null;
-                                currentAttempt: number | null;
-                                errorCode: string | null;
-                                errorMessage: string | null;
-                                label: string;
-                                ordinal: number;
-                                /** @description The step's result. `data` differs per step. */
-                                output: {
-                                    artifactRefs?: {
-                                        key: string;
-                                        kind: string;
-                                    }[];
-                                    data: {
-                                        [key: string]: unknown;
-                                    };
-                                    editableFields: string[];
-                                    /** @enum {string} */
-                                    outcome: "completed" | "completed_with_warnings" | "skipped";
-                                    persistedRecords: {
-                                        entityType: string;
-                                        ids: string[];
-                                    }[];
-                                    /** @constant */
-                                    schemaVersion: 1;
-                                    /** @enum {string} */
-                                    stepKey: "initialize-run" | "acquire-website-snapshot" | "detect-site-settings" | "start-backlink-sync" | "extract-brand-style" | "extract-brand-positioning" | "extract-product-profile" | "check-similar-brands" | "discover-competitor-portfolio" | "research-competitors" | "collect-competitor-keywords" | "synthesize-audiences" | "generate-strategy" | "generate-initial-keywords" | "generate-first-article" | "finalize-run";
-                                    warnings: {
-                                        code: string;
-                                        message: string;
-                                    }[];
-                                } | null;
-                                required: boolean;
-                                startedAt: string | null;
-                                /** @enum {string} */
-                                status: "PENDING" | "RUNNING" | "COMPLETED" | "COMPLETED_WITH_WARNINGS" | "SKIPPED" | "ACTION_REQUIRED" | "FAILED";
-                                /** @enum {string} */
-                                stepKey: "initialize-run" | "acquire-website-snapshot" | "detect-site-settings" | "start-backlink-sync" | "extract-brand-style" | "extract-brand-positioning" | "extract-product-profile" | "check-similar-brands" | "discover-competitor-portfolio" | "research-competitors" | "collect-competitor-keywords" | "synthesize-audiences" | "generate-strategy" | "generate-initial-keywords" | "generate-first-article" | "finalize-run";
-                                /** @enum {string} */
-                                uiGroupKey: "website-scan" | "brand-product" | "competitors" | "audiences" | "strategy" | "initial-keywords" | "first-article";
-                            }[];
-                            terminalErrorMessage: string | null;
-                            websiteId: string;
-                            workflowInstanceId: string | null;
-                            workflowName: string;
-                            workflowVersionId: string | null;
-                        } | null;
+                        run: components["schemas"]["ResearchRun"] | null;
                     };
                 };
             };
@@ -2969,7 +7233,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3021,6 +7285,127 @@ export interface operations {
             };
         };
     };
+    knowledgeResearchRetry: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchRun"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A paid provider (DataForSEO, OpenAI) failed or did not answer in time. Retry later. */
+            503: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     catalogStatus: {
         parameters: {
             query?: never;
@@ -3040,18 +7425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description Collections that are not deleted. 0 unless connected. */
-                        collectionCount: number;
-                        /** @description Aranx can read the products of the Shopify store. */
-                        connected: boolean;
-                        /** @description The website publishes to Shopify. */
-                        isShopify: boolean;
-                        /** @description When the last product sync finished, ISO 8601. */
-                        lastSyncedAt: string | null;
-                        /** @description Active products that are not deleted. 0 unless connected. */
-                        productCount: number;
-                    };
+                    "application/json": components["schemas"]["CatalogStatus"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -3064,7 +7438,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3137,16 +7511,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description The categories Aranx last synced from the CMS. On Shopify these are the blogs. */
-                        categories: {
-                            /** @description Posts in the category, when the CMS reports it. */
-                            count?: number;
-                            /** @description CMS category ID */
-                            id: number;
-                            name: string;
-                            /** @description Parent category ID. 0 or absent for a top category. */
-                            parent?: number;
-                            slug: string;
-                        }[];
+                        categories: components["schemas"]["CmsCategory"][];
                         cmsType: ("WORDPRESS" | "SHOPIFY" | "API" | "WEBFLOW" | "WIX") | null;
                         /**
                          * @description none: no CMS is connected. inactive: the CMS connection is off; reconnect it in the app. active: categories come from the CMS.
@@ -3170,7 +7535,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3192,6 +7557,239 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    categoriesCreate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @description Parent category ID */
+                    parent?: number;
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            201: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmsCategory"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    categoriesUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                categoryId: number;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** @description Parent category ID */
+                    parent?: number;
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CmsCategory"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -3250,19 +7848,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: {
-                            handle: string;
-                            id: string;
-                            imageUrl: string | null;
-                            /** @description Products in the collection, as Shopify counts them. */
-                            productsCount: number | null;
-                            title: string;
-                        }[];
-                        hasMore: boolean;
-                        /** @description Pass it as cursor to get the next page. */
-                        nextCursor: string | null;
-                    };
+                    "application/json": components["schemas"]["CollectionPage"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -3275,7 +7861,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3348,70 +7934,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description Oldest first. Empty before the first research run. */
-                        competitors: {
-                            category: string | null;
-                            competitiveStrengths: string[];
-                            competitiveWeaknesses: string[];
-                            /** @description How sure research is that it competes, from 0 to 1. */
-                            confidence: number;
-                            /** @description When research last analyzed its articles. Absent when you read one competitor. */
-                            contentAnalysisCompletedAt?: string | null;
-                            /** @description When research last fetched one of its articles. Absent when you read one competitor. */
-                            contentEvidenceCollectedAt?: string | null;
-                            /** @description When research last filled the product research fields. */
-                            deepResearchCompletedAt: string | null;
-                            description: string | null;
-                            /** @description Why the website's approach is better, and for whom. */
-                            differentiationAngle: string | null;
-                            /** @description Research fields a person corrected. The values above include the corrections. */
-                            editedResearchFields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
-                            id: string;
-                            keyFeatures: string[];
-                            name: string | null;
-                            pricingApproach: string | null;
-                            primaryUseCases: string[];
-                            productOverview: string | null;
-                            /** @description Why it competes with the website. */
-                            relationshipReason: string | null;
-                            /** @description The newest change to each research field. Set when you read one competitor. */
-                            researchLastEdits?: {
-                                [key: string]: {
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                    /** @description Null for a deleted user. */
-                                    editorEmail: string | null;
-                                    /** @description The user who made that change. Null after the user is deleted. */
-                                    editorId: string | null;
-                                    /**
-                                     * @description The newest change of any kind. EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
-                                     * @enum {string}
-                                     */
-                                    kind: "EDITED" | "RESTORED" | "RESEARCH";
-                                    /** @description The newest change a person made. Null when only research did. */
-                                    personKind: ("EDITED" | "RESTORED") | null;
-                                };
-                            };
-                            /** @description Research values that differ from a correction, by field. */
-                            researchPendingUpdates?: {
-                                [key: string]: {
-                                    /** @description The value research found. The person value stays until someone picks one. */
-                                    found: string | string[];
-                                    /** @description When research found it, as an ISO 8601 time. */
-                                    foundAt: string;
-                                    /** @description The host research read, for example `example.com`. */
-                                    source: string;
-                                    /** @description The person's value: text, or list items. */
-                                    yours: string | string[];
-                                };
-                            };
-                            /** @description Pass it as `expectedRevision` to a competitor write. The write fails with revision_conflict when someone changed it since. */
-                            revision?: number;
-                            targetAudience: string | null;
-                            url: string;
-                            /** @description What Aranx uses the competitor for. */
-                            usageTypes: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
-                            userPainPoints: string[];
-                        }[];
+                        competitors: components["schemas"]["Competitor"][];
                     };
                 };
             };
@@ -3425,7 +7948,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3477,6 +8000,133 @@ export interface operations {
             };
         };
     };
+    knowledgeCompetitorsAdd: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confidence?: number;
+                    description?: string | null;
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                    name?: string | null;
+                    /** @description Why it competes with the website. */
+                    relationshipReason?: string | null;
+                    url: string;
+                    /** @description What Aranx uses the competitor for. Defaults to all uses. */
+                    usageTypes?: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            201: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The competitor as saved. */
+                        competitor?: components["schemas"]["Competitor"];
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     knowledgeCompetitorsGet: {
         parameters: {
             query?: never;
@@ -3497,133 +8147,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        competitor: {
-                            category: string | null;
-                            competitiveStrengths: string[];
-                            competitiveWeaknesses: string[];
-                            /** @description How sure research is that it competes, from 0 to 1. */
-                            confidence: number;
-                            /** @description When research last analyzed its articles. Absent when you read one competitor. */
-                            contentAnalysisCompletedAt?: string | null;
-                            /** @description When research last fetched one of its articles. Absent when you read one competitor. */
-                            contentEvidenceCollectedAt?: string | null;
-                            /** @description When research last filled the product research fields. */
-                            deepResearchCompletedAt: string | null;
-                            description: string | null;
-                            /** @description Why the website's approach is better, and for whom. */
-                            differentiationAngle: string | null;
-                            /** @description Research fields a person corrected. The values above include the corrections. */
-                            editedResearchFields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
-                            id: string;
-                            keyFeatures: string[];
-                            name: string | null;
-                            pricingApproach: string | null;
-                            primaryUseCases: string[];
-                            productOverview: string | null;
-                            /** @description Why it competes with the website. */
-                            relationshipReason: string | null;
-                            /** @description The newest change to each research field. Set when you read one competitor. */
-                            researchLastEdits?: {
-                                [key: string]: {
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                    /** @description Null for a deleted user. */
-                                    editorEmail: string | null;
-                                    /** @description The user who made that change. Null after the user is deleted. */
-                                    editorId: string | null;
-                                    /**
-                                     * @description The newest change of any kind. EDITED: a person saved a value. RESTORED: a person brought back the researched value. RESEARCH: a research run changed it.
-                                     * @enum {string}
-                                     */
-                                    kind: "EDITED" | "RESTORED" | "RESEARCH";
-                                    /** @description The newest change a person made. Null when only research did. */
-                                    personKind: ("EDITED" | "RESTORED") | null;
-                                };
-                            };
-                            /** @description Research values that differ from a correction, by field. */
-                            researchPendingUpdates?: {
-                                [key: string]: {
-                                    /** @description The value research found. The person value stays until someone picks one. */
-                                    found: string | string[];
-                                    /** @description When research found it, as an ISO 8601 time. */
-                                    foundAt: string;
-                                    /** @description The host research read, for example `example.com`. */
-                                    source: string;
-                                    /** @description The person's value: text, or list items. */
-                                    yours: string | string[];
-                                };
-                            };
-                            /** @description Pass it as `expectedRevision` to a competitor write. The write fails with revision_conflict when someone changed it since. */
-                            revision?: number;
-                            targetAudience: string | null;
-                            url: string;
-                            /** @description What Aranx uses the competitor for. */
-                            usageTypes: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
-                            userPainPoints: string[];
-                        };
-                        contentResearch: {
-                            /** @description The latest analysis of its content. Null before the first one. */
-                            analysis: {
-                                audienceIntents: string[];
-                                /** Format: date-time */
-                                completedAt: string;
-                                confidence: number;
-                                contentGaps: string[];
-                                coverageEndedAt: string | null;
-                                coverageStartedAt: string | null;
-                                editorialPositioning: string;
-                                editorialStrengths: string[];
-                                /** @description Articles the analysis read. */
-                                evidenceCount: number;
-                                opportunities: string[];
-                                recurringFormats: {
-                                    description: string;
-                                    evidenceEntryIds: string[];
-                                    name: string;
-                                }[];
-                                recurringTopics: string[];
-                            } | null;
-                            /** @description Up to 20 fetched articles, newest first. The articles the analysis cites when it has one. */
-                            articles: {
-                                chosenContentAt: string | null;
-                                contentKind: string | null;
-                                id: string;
-                                title: string;
-                                url: string;
-                                wordCountEstimate: number | null;
-                            }[];
-                            /** @description Articles research found on its site. */
-                            discoveredCount: number;
-                            failedCount: number;
-                            fetchedCount: number;
-                            latestFetchedAt: string | null;
-                            rankedKeywords: {
-                                /** @description Keywords it ranks for that research stored. */
-                                keywordCount: number;
-                                /** @description Up to 12 keywords that bring it the most traffic. */
-                                topKeywords: {
-                                    keyword: string;
-                                    rank: number;
-                                    searchVolume: number | null;
-                                }[];
-                            };
-                            /**
-                             * @description ANALYZED: research analyzed its articles. EVIDENCE_COLLECTED: articles are fetched but not analyzed. PENDING: a research run will analyze them. NOT_ANALYZED: no articles yet. NOT_APPLICABLE: the competitor is not used as strategy evidence.
-                             * @enum {string}
-                             */
-                            status: "ANALYZED" | "EVIDENCE_COLLECTED" | "PENDING" | "NOT_ANALYZED" | "NOT_APPLICABLE";
-                            /** @description The website's content strategies its articles support, with how many of its articles each one uses. */
-                            strategyContributions: {
-                                articleCount: number;
-                                description: string;
-                                id: string;
-                                name: string;
-                            }[];
-                        };
-                        /** @description How many competitors the website has. */
-                        totalCompetitors: number;
-                    };
+                    "application/json": components["schemas"]["CompetitorDetail"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -3636,7 +8160,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3658,6 +8182,602 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCompetitorsRemove: {
+        parameters: {
+            query?: {
+                /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                expectedRevision?: number;
+            };
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                competitorId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCompetitorsUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                competitorId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confidence?: number;
+                    description?: string | null;
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                    name?: string | null;
+                    /** @description Why it competes with the website. */
+                    relationshipReason?: string | null;
+                    url: string;
+                    /** @description What Aranx uses the competitor for. Defaults to all uses. */
+                    usageTypes?: ("PRODUCT_COMPARISON" | "KEYWORD_RESEARCH" | "STRATEGY_EVIDENCE" | "BRAND_LEXICON")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCompetitorsResearchUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                competitorId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The competitor's `revision`. The write fails with revision_conflict when it changed since. */
+                    expectedRevision?: number;
+                    overrides: {
+                        competitiveStrengths?: string[];
+                        competitiveWeaknesses?: string[];
+                        differentiationAngle?: string;
+                        keyFeatures?: string[];
+                        pricingApproach?: string;
+                        primaryUseCases?: string[];
+                        productOverview?: string;
+                        targetAudience?: string;
+                        userPainPoints?: string[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCompetitorsResearchUpdatesDismiss: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                competitorId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                    fields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    knowledgeCompetitorsResearchRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                competitorId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The research values you chose, by field. The restore fails with a conflict when research has written other values since. */
+                    expectedResearch?: {
+                        [key: string]: string | string[];
+                    };
+                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
+                    expectedRevision?: number;
+                    fields: ("productOverview" | "differentiationAngle" | "pricingApproach" | "targetAudience" | "keyFeatures" | "competitiveStrengths" | "competitiveWeaknesses" | "primaryUseCases" | "userPainPoints")[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -3755,7 +8875,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3859,7 +8979,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -3978,7 +9098,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4141,7 +9261,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4277,7 +9397,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4387,7 +9507,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4409,6 +9529,126 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    formatsSetLevel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                formatKey: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    category: string;
+                    expectedRevision: number;
+                    /** @enum {string} */
+                    level: "OFTEN" | "SOMETIMES" | "OFF";
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The revision after the change. Pass it to the next change. */
+                        revision: number;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -4516,7 +9756,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4609,28 +9849,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description Highest search volume first. */
-                        data: {
-                            /** @description An article of this website already targets the phrase: one of its keywords is the phrase, or its title contains it (phrases of 3 words or more). A text match, not a meaning match. */
-                            alreadyCovered: boolean;
-                            /** @description The plan already holds this keyword (keywordId). */
-                            alreadyPlanned: boolean;
-                            coveredBy: {
-                                /** Format: uuid */
-                                articleId: string;
-                                title: string;
-                            } | null;
-                            /** @description Average cost per click, USD. */
-                            cpc: number | null;
-                            /** @description Keyword difficulty, 0 (easy) to 100 (hard). */
-                            difficulty: number | null;
-                            /** @description informational: learn. navigational: find a site. commercial: compare before buying. transactional: buy now. */
-                            intent: ("informational" | "navigational" | "commercial" | "transactional") | null;
-                            keyword: string;
-                            /** @description The planned keyword. GET /v1/websites/{websiteId}/keywords/{keywordId}. */
-                            keywordId: string | null;
-                            /** @description Average monthly Google searches in the website market. */
-                            searchVolume: number | null;
-                        }[];
+                        data: components["schemas"]["Idea"][];
                         market: {
                             language: string;
                             location: string;
@@ -4654,7 +9873,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -4768,42 +9987,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: {
-                            /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
-                            articleId: string | null;
-                            /** @description Article format, such as comparison. Null: generation picks one. */
-                            formatKey: string | null;
-                            /** Format: uuid */
-                            id: string;
-                            keyword: string;
-                            /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
-                            scheduledDate: string | null;
-                            /** @description Zero-based publication time slot of the day. */
-                            slotPosition: number | null;
-                            /**
-                             * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
-                             * @enum {string}
-                             */
-                            source: "USER" | "AI" | "CMS";
-                            /**
-                             * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
-                             * @enum {string}
-                             */
-                            status: "planned" | "generating" | "generated" | "failed";
-                            steering: {
-                                hasInstructions: boolean;
-                                /** @description Images uploaded in the app. */
-                                imageCount: number;
-                                linkCount: number;
-                                /** @description The product selection mode. Null: no featured products. */
-                                productMode: ("products" | "collection" | "auto") | null;
-                            };
-                        }[];
-                        hasMore: boolean;
-                        /** @description Pass it as cursor to get the next page. */
-                        nextCursor: string | null;
-                    };
+                    "application/json": components["schemas"]["KeywordListItemPage"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -4816,7 +10000,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5151,7 +10335,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5255,96 +10439,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
-                        articleId: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** @description SEO difficulty 0 to 100, when known. */
-                        difficulty: number | null;
-                        /** @description The version of the keyword. Send it as If-Match (or ifMatch) with steering.links. */
-                        etag: string;
-                        /** @description Article format, such as comparison. Null: generation picks one. */
-                        formatKey: string | null;
-                        generation: {
-                            completedAt: string | null;
-                            startedAt: string | null;
-                        };
-                        /** Format: uuid */
-                        id: string;
-                        /** @description informational, commercial, or transactional, when known. */
-                        intent: string | null;
-                        keyword: string;
-                        /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
-                        scheduledDate: string | null;
-                        /** @description Monthly Google searches, when known. */
-                        searchVolume: number | null;
-                        /** @description Zero-based publication time slot of the day. */
-                        slotPosition: number | null;
-                        /**
-                         * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
-                         * @enum {string}
-                         */
-                        source: "USER" | "AI" | "CMS";
-                        /**
-                         * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
-                         * @enum {string}
-                         */
-                        status: "planned" | "generating" | "generated" | "failed";
-                        steering: {
-                            imageCount: number;
-                            /** @description What the writer follows: angle, audience, points to cover. */
-                            instructions: string | null;
-                            links: {
-                                anchor: string | null;
-                                /** @enum {string} */
-                                kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
-                                /** @description The page title, when Aranx could read the page. */
-                                title: string | null;
-                                url: string;
-                            }[];
-                            /** @description Featured Shopify products. Null: none. */
-                            products: {
-                                /** @description The selected collection (mode collection). */
-                                collection: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    title: string;
-                                } | null;
-                                /** @description The selected products, in order (mode products). A dry run also lists the products of a collection that generation would feature now; generation ranks them by the keyword, so the final ones can differ. */
-                                products: {
-                                    /** @description False when the product is no longer active in the catalog. Generation skips it. */
-                                    active: boolean;
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** @description The product's main photo. */
-                                    imageUrl: string | null;
-                                    title: string;
-                                    /** @description The product page the article links to. Null when the product is not on the online store; generation skips it. */
-                                    url: string | null;
-                                }[];
-                                selection: {
-                                    /** @constant */
-                                    mode: "products";
-                                    productIds: string[];
-                                } | {
-                                    /** Format: uuid */
-                                    collectionId: string;
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "collection";
-                                } | {
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "auto";
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        updatedAt: string;
-                    };
+                    "application/json": components["schemas"]["Keyword"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -5357,7 +10452,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5450,7 +10545,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5590,96 +10685,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
-                        articleId: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** @description SEO difficulty 0 to 100, when known. */
-                        difficulty: number | null;
-                        /** @description The version of the keyword. Send it as If-Match (or ifMatch) with steering.links. */
-                        etag: string;
-                        /** @description Article format, such as comparison. Null: generation picks one. */
-                        formatKey: string | null;
-                        generation: {
-                            completedAt: string | null;
-                            startedAt: string | null;
-                        };
-                        /** Format: uuid */
-                        id: string;
-                        /** @description informational, commercial, or transactional, when known. */
-                        intent: string | null;
-                        keyword: string;
-                        /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
-                        scheduledDate: string | null;
-                        /** @description Monthly Google searches, when known. */
-                        searchVolume: number | null;
-                        /** @description Zero-based publication time slot of the day. */
-                        slotPosition: number | null;
-                        /**
-                         * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
-                         * @enum {string}
-                         */
-                        source: "USER" | "AI" | "CMS";
-                        /**
-                         * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
-                         * @enum {string}
-                         */
-                        status: "planned" | "generating" | "generated" | "failed";
-                        steering: {
-                            imageCount: number;
-                            /** @description What the writer follows: angle, audience, points to cover. */
-                            instructions: string | null;
-                            links: {
-                                anchor: string | null;
-                                /** @enum {string} */
-                                kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
-                                /** @description The page title, when Aranx could read the page. */
-                                title: string | null;
-                                url: string;
-                            }[];
-                            /** @description Featured Shopify products. Null: none. */
-                            products: {
-                                /** @description The selected collection (mode collection). */
-                                collection: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    title: string;
-                                } | null;
-                                /** @description The selected products, in order (mode products). A dry run also lists the products of a collection that generation would feature now; generation ranks them by the keyword, so the final ones can differ. */
-                                products: {
-                                    /** @description False when the product is no longer active in the catalog. Generation skips it. */
-                                    active: boolean;
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** @description The product's main photo. */
-                                    imageUrl: string | null;
-                                    title: string;
-                                    /** @description The product page the article links to. Null when the product is not on the online store; generation skips it. */
-                                    url: string | null;
-                                }[];
-                                selection: {
-                                    /** @constant */
-                                    mode: "products";
-                                    productIds: string[];
-                                } | {
-                                    /** Format: uuid */
-                                    collectionId: string;
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "collection";
-                                } | {
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "auto";
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        updatedAt: string;
-                    };
+                    "application/json": components["schemas"]["Keyword"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -5692,7 +10698,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5818,96 +10824,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description The generated article. GET /v1/websites/{websiteId}/articles/{articleId}. */
-                        articleId: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** @description SEO difficulty 0 to 100, when known. */
-                        difficulty: number | null;
-                        /** @description The version of the keyword. Send it as If-Match (or ifMatch) with steering.links. */
-                        etag: string;
-                        /** @description Article format, such as comparison. Null: generation picks one. */
-                        formatKey: string | null;
-                        generation: {
-                            completedAt: string | null;
-                            startedAt: string | null;
-                        };
-                        /** Format: uuid */
-                        id: string;
-                        /** @description informational, commercial, or transactional, when known. */
-                        intent: string | null;
-                        keyword: string;
-                        /** @description Publication day, YYYY-MM-DD. Null: not on the plan. */
-                        scheduledDate: string | null;
-                        /** @description Monthly Google searches, when known. */
-                        searchVolume: number | null;
-                        /** @description Zero-based publication time slot of the day. */
-                        slotPosition: number | null;
-                        /**
-                         * @description USER: added by a person or an API key. AI: chosen by Aranx keyword research. CMS: imported from the CMS.
-                         * @enum {string}
-                         */
-                        source: "USER" | "AI" | "CMS";
-                        /**
-                         * @description planned: waits for its slot; steering can change. generating: the article is being written; nothing can change. generated: the article exists (articleId). failed: generation failed; steering can change.
-                         * @enum {string}
-                         */
-                        status: "planned" | "generating" | "generated" | "failed";
-                        steering: {
-                            imageCount: number;
-                            /** @description What the writer follows: angle, audience, points to cover. */
-                            instructions: string | null;
-                            links: {
-                                anchor: string | null;
-                                /** @enum {string} */
-                                kind: "internal" | "reference" | "affiliate" | "sponsored" | "research_only";
-                                /** @description The page title, when Aranx could read the page. */
-                                title: string | null;
-                                url: string;
-                            }[];
-                            /** @description Featured Shopify products. Null: none. */
-                            products: {
-                                /** @description The selected collection (mode collection). */
-                                collection: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    title: string;
-                                } | null;
-                                /** @description The selected products, in order (mode products). A dry run also lists the products of a collection that generation would feature now; generation ranks them by the keyword, so the final ones can differ. */
-                                products: {
-                                    /** @description False when the product is no longer active in the catalog. Generation skips it. */
-                                    active: boolean;
-                                    /** Format: uuid */
-                                    id: string;
-                                    /** @description The product's main photo. */
-                                    imageUrl: string | null;
-                                    title: string;
-                                    /** @description The product page the article links to. Null when the product is not on the online store; generation skips it. */
-                                    url: string | null;
-                                }[];
-                                selection: {
-                                    /** @constant */
-                                    mode: "products";
-                                    productIds: string[];
-                                } | {
-                                    /** Format: uuid */
-                                    collectionId: string;
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "collection";
-                                } | {
-                                    /** @default 4 */
-                                    max: number;
-                                    /** @constant */
-                                    mode: "auto";
-                                };
-                            } | null;
-                        };
-                        /** Format: date-time */
-                        updatedAt: string;
-                    };
+                    "application/json": components["schemas"]["Keyword"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -5920,7 +10837,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -5992,6 +10909,124 @@ export interface operations {
             };
         };
     };
+    membersList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Admins of the organization. They reach every website. */
+                        admins: {
+                            email: string | null;
+                            id: string;
+                            /** @description Avatar URL. */
+                            image: string | null;
+                        }[];
+                        canChangeRoles: boolean;
+                        /** @enum {string} */
+                        currentRole: "ADMIN" | "MANAGER" | "VIEWER";
+                        currentUserId: string;
+                        /** @description The roles you may invite in the app. */
+                        invitableRoles: ("MANAGER" | "VIEWER")[];
+                        invites: {
+                            email: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            id: string;
+                            /** @enum {string} */
+                            role: "MANAGER" | "VIEWER";
+                        }[];
+                        members: {
+                            email: string | null;
+                            id: string;
+                            /** @description Avatar URL. */
+                            image: string | null;
+                            /** Format: date-time */
+                            joinedAt: string;
+                            /** @enum {string} */
+                            role: "MANAGER" | "VIEWER";
+                        }[];
+                        websiteId: string;
+                        websiteName: string;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     productsList: {
         parameters: {
             query?: {
@@ -6024,26 +11059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: {
-                            currency: string | null;
-                            featuredImageUrl: string | null;
-                            handle: string;
-                            id: string;
-                            priceMax: string | null;
-                            /** @description Lowest variant price as decimal text, such as "24.5". */
-                            priceMin: string | null;
-                            productType: string | null;
-                            status: ("ACTIVE" | "DRAFT" | "ARCHIVED") | null;
-                            title: string;
-                            /** @description Public product page. Null when no shop domain is known. */
-                            url: string | null;
-                            vendor: string | null;
-                        }[];
-                        hasMore: boolean;
-                        /** @description Pass it as cursor to get the next page. */
-                        nextCursor: string | null;
-                    };
+                    "application/json": components["schemas"]["ProductPage"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -6056,7 +11072,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6128,47 +11144,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        collections: {
-                            handle: string;
-                            id: string;
-                            title: string;
-                        }[];
-                        currency: string | null;
-                        /** @description Plain text. */
-                        description: string | null;
-                        featuredImageUrl: string | null;
-                        handle: string;
-                        id: string;
-                        images: {
-                            altText: string | null;
-                            height: number | null;
-                            url: string;
-                            width: number | null;
-                        }[];
-                        priceMax: string | null;
-                        /** @description Lowest variant price as decimal text, such as "24.5". */
-                        priceMin: string | null;
-                        productType: string | null;
-                        status: ("ACTIVE" | "DRAFT" | "ARCHIVED") | null;
-                        tags: string[];
-                        title: string;
-                        totalInventory: number | null;
-                        /** @description Public product page. Null when no shop domain is known. */
-                        url: string | null;
-                        /** @description Every variant of the product. */
-                        variantCount: number;
-                        /** @description The first 50 variants. */
-                        variants: {
-                            availableForSale: boolean | null;
-                            compareAtPrice: string | null;
-                            id: string;
-                            price: string | null;
-                            sku: string | null;
-                            title: string | null;
-                        }[];
-                        vendor: string | null;
-                    };
+                    "application/json": components["schemas"]["ProductDetail"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -6181,7 +11157,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6392,7 +11368,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6414,6 +11390,117 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingConnectionTest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -6493,7 +11580,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6515,6 +11602,250 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingSettingsUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    publishingMethod: "PUBLISH" | "DRAFT" | "MANUAL";
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingLocalArticlesPublish: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Articles Aranx did not send, with the reason. */
+                        blockedArticles: {
+                            articleId: string;
+                            message: string;
+                            title: string;
+                        }[];
+                        blockedCount: number;
+                        /** @description Articles the CMS refused. */
+                        errors: {
+                            articleId: string;
+                            message: string;
+                            title: string;
+                        }[];
+                        failedCount: number;
+                        message: string;
+                        publishedCount: number;
+                        /** @description False when some articles failed or were blocked. */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -6590,7 +11921,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6705,7 +12036,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6802,7 +12133,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -6824,6 +12155,229 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingWebhookDeliveriesResend: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                deliveryLogId: string;
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishingWebhookTest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A unique value per write, up to 255 characters. A retry with the same key and body gets the first answer for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryResult"];
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict, or a request with the same Idempotency-Key still runs. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -6876,24 +12430,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @description The next open slots, in order. A keyword planned without scheduledDate takes the first one. */
-                        nextFreeSlots: {
-                            /** @description Publication day, YYYY-MM-DD. */
-                            date: string;
-                            /** @description Zero-based publication time slot of the day. */
-                            slotPosition: number;
-                            /** @description Local publication time of the slot (HH:mm), in timezone. */
-                            time: string | null;
-                        }[];
-                        paused: boolean;
-                        pausedAt: string | null;
-                        /** @description ISO weekdays that get articles: 1 is Monday, 7 is Sunday. */
-                        publicationDays: number[];
-                        /** @description Local publication times (HH:mm). */
-                        timeSlots: string[];
-                        timezone: string | null;
-                    };
+                    "application/json": components["schemas"]["Schedule"];
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -6906,7 +12443,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -7021,7 +12558,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -7322,7 +12859,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -7454,7 +12991,279 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    seoBingWebmasterGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether you may connect or change Bing. Absent when unavailable. */
+                        canEdit?: boolean;
+                        /** @description unverified: the CNAME host to add for DNS verification. */
+                        cnameHost?: string | null;
+                        /** @description unverified: the meta tag or file verification code. */
+                        code?: string | null;
+                        domain: string;
+                        /** @description ready: the sitemaps Bing knows. Null when Bing did not answer. */
+                        feeds?: {
+                            lastCrawled: string | null;
+                            status: string | null;
+                            url: string;
+                            urlCount: number | null;
+                        }[] | null;
+                        lastError?: string | null;
+                        /** @description ready: URL submissions left. Null when Bing did not answer. */
+                        quota?: {
+                            daily: number;
+                            monthly: number;
+                        } | null;
+                        siteUrl?: string | null;
+                        /**
+                         * @description unavailable: Bing is not set up on this Aranx server. disconnected: connect Bing in the app. reconnect: the grant expired. site_missing: the Bing account has no site for the website. unverified: Bing waits for verification. ready: Bing reads the sitemaps.
+                         * @enum {string}
+                         */
+                        state: "unavailable" | "disconnected" | "reconnect" | "site_missing" | "unverified" | "ready";
+                        /** @description ready: article URLs Aranx sent to Bing. */
+                        submissions?: {
+                            lastSubmittedAt: string | null;
+                            refused: number;
+                            submitted: number;
+                        };
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    seoSearchConsoleGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether you may connect or change Search Console. */
+                        canEdit?: boolean;
+                        /** @description Whether a person allowed Aranx to use the Search Console data. */
+                        dataConsent?: {
+                            grantedAt: string | null;
+                            /** @enum {string} */
+                            status: "needed" | "granted" | "outdated";
+                        };
+                        domain: string;
+                        /** @description report: why report is null. */
+                        error?: ("busy" | "unavailable" | "no_access") | null;
+                        /** @description disconnected: your Google accounts that Aranx can use. */
+                        googleAccounts?: {
+                            email: string;
+                            grantId: string;
+                        }[];
+                        googleEmail?: string;
+                        /** @description pick_property: the properties the Google account reaches. */
+                        properties?: {
+                            permissionLevel: string;
+                            siteUrl: string;
+                        }[];
+                        propertyUrl?: string | null;
+                        /** @description report: the performance report. Null when Google did not answer. */
+                        report?: {
+                            days: {
+                                clicks: number;
+                                /** @description Click-through rate, 0 to 1. */
+                                ctr: number;
+                                date: string;
+                                impressions: number;
+                                /** @description Average position. */
+                                position: number | null;
+                            }[];
+                            from: string;
+                            /** @description Top pages. */
+                            pages: {
+                                clicks: number;
+                                /** @description Click-through rate, 0 to 1. */
+                                ctr: number;
+                                impressions: number;
+                                key: string;
+                                /** @description Average position. */
+                                position: number | null;
+                            }[];
+                            /** @description Top queries. */
+                            queries: {
+                                clicks: number;
+                                /** @description Click-through rate, 0 to 1. */
+                                ctr: number;
+                                impressions: number;
+                                key: string;
+                                /** @description Average position. */
+                                position: number | null;
+                            }[];
+                            to: string;
+                            totals: {
+                                clicks: number;
+                                /** @description Click-through rate, 0 to 1. */
+                                ctr: number;
+                                impressions: number;
+                                /** @description Average position. */
+                                position: number | null;
+                            };
+                        } | null;
+                        /**
+                         * @description unavailable: Search Console is not set up on this Aranx server. disconnected: connect it in the app. reconnect: the Google grant expired. pick_property: pick a property in the app. report: report is set.
+                         * @enum {string}
+                         */
+                        state: "unavailable" | "disconnected" | "reconnect" | "pick_property" | "report";
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
@@ -7685,7 +13494,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description No API key, or the key is invalid, expired, revoked, or a CMS key (arx_sk_). */
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];

@@ -54,6 +54,14 @@ export const groups: readonly GroupDef[] = [
     "tag": "Website keywords"
   },
   {
+    "name": "members",
+    "tag": "Website members"
+  },
+  {
+    "name": "organization",
+    "tag": "Organization"
+  },
+  {
     "name": "products",
     "tag": "Website products"
   },
@@ -357,6 +365,164 @@ export const commands: readonly CommandDef[] = [
     }
   },
   {
+    "operationId": "articlesDelete",
+    "group": "articles",
+    "action": "delete",
+    "method": "DELETE",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}",
+    "summary": "Delete an article",
+    "description": "Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass websiteId and articleId. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use unpublish_article.",
+    "access": "danger",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "delete_article"
+  },
+  {
+    "operationId": "articlesCmsSyncLive",
+    "group": "articles",
+    "action": "cms-version",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/cms-version",
+    "summary": "Get the CMS version",
+    "description": "Read the version of an article on its CMS: title, plain text, and hSeen, the hash use_aranx_version needs. For a post that is not live it is the draft, and live is false. Use it when check_cms_sync returns state choose, to compare both sides before you pick one.",
+    "access": "read",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_cms_version"
+  },
+  {
+    "operationId": "articlesSetDraft",
+    "group": "articles",
+    "action": "draft",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/draft",
+    "summary": "Make an article a draft",
+    "description": "Make an article a draft, in Aranx and on the connected CMS. Pass websiteId and articleId. A published post leaves the live site. Undo: publish_article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "set_article_draft",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "publishingArticlesPublish",
+    "group": "articles",
+    "action": "publish",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/publish",
+    "summary": "Publish an article",
+    "description": "Push one article to the connected WordPress, Shopify, Webflow, or Wix site, as a published post or a draft. Pass websiteId, articleId, and status. The post goes live on the customer's site. Undo: unpublish_article (keeps it as a draft) or delete_article. Next: get_publish_status for the live URL.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "publish_article",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "draft"
+            ],
+            "default": "publish"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": [
+        {
+          "name": "status",
+          "flag": "status",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "publish",
+            "draft"
+          ]
+        }
+      ]
+    }
+  },
+  {
     "operationId": "publishingArticlesStatus",
     "group": "articles",
     "action": "publish-status",
@@ -426,6 +592,166 @@ export const commands: readonly CommandDef[] = [
     }
   },
   {
+    "operationId": "articlesReschedule",
+    "group": "articles",
+    "action": "reschedule",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/reschedule",
+    "summary": "Reschedule an article",
+    "description": "Move a scheduled article to another future date and time, on Aranx and on the connected CMS. Pass websiteId, articleId, and scheduledDate (ISO). Undo: reschedule it again or unschedule_article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "reschedule_article",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scheduledDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z"
+          }
+        },
+        "required": [
+          "scheduledDate"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "scheduledDate"
+      ],
+      "fields": [
+        {
+          "name": "scheduledDate",
+          "flag": "scheduled-date",
+          "required": true,
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "articlesRestore",
+    "group": "articles",
+    "action": "restore",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/restore",
+    "summary": "Restore a trashed article",
+    "description": "Restore a trashed article as a draft. Pass websiteId and articleId of an article with status TRASH. Next: publish_article or schedule_article to put it live again. Undo: delete_article, which cannot be undone.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "restore_article",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "articlesSchedule",
+    "group": "articles",
+    "action": "schedule",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/schedule",
+    "summary": "Schedule an article",
+    "description": "Schedule a local or draft article to publish on the connected CMS at a future date and time. Pass websiteId, articleId, and scheduledDate (ISO). The CMS publishes it then. Undo: unschedule_article, or reschedule_article to change the time.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "schedule_article",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scheduledDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z"
+          }
+        },
+        "required": [
+          "scheduledDate"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "scheduledDate"
+      ],
+      "fields": [
+        {
+          "name": "scheduledDate",
+          "flag": "scheduled-date",
+          "required": true,
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z"
+        }
+      ]
+    }
+  },
+  {
     "operationId": "articlesSeoAnalysisGet",
     "group": "articles",
     "action": "seo-analysis",
@@ -453,6 +779,46 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "get_article_seo_analysis"
+  },
+  {
+    "operationId": "articlesCmsSyncCheck",
+    "group": "articles",
+    "action": "sync-check",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/sync/check",
+    "summary": "Check the CMS sync again",
+    "description": "Read the article from the CMS again after a fix. state is synced when Aranx imported it, paused when Aranx still cannot read part of it, or choose when the article also has Aranx edits: then call keep_cms_version or use_aranx_version (both sides changed), or repush_article (only Aranx changed). Pass websiteId and articleId. Undo an import with restore_article_sync_version.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "check_cms_sync",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
   },
   {
     "operationId": "articlesCmsSyncHistory",
@@ -499,6 +865,171 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "list_article_sync_history"
+  },
+  {
+    "operationId": "articlesCmsSyncRestore",
+    "group": "articles",
+    "action": "sync-history-restore",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/sync-history/{snapshotId}/restore",
+    "summary": "Restore a sync snapshot",
+    "description": "Put back the version stored at a CMS sync checkpoint (title, body, slug, description, meta fields) and push it to the CMS. Pass websiteId, articleId, snapshotId, and current.base from get_article_sync_snapshot; it fails with 409 when the article changed since. pushed is false when the push could not run; the article then keeps the version as an edit not on the CMS yet. Undo: restore the checkpoint of the version before.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId",
+      "snapshotId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "snapshotId",
+        "in": "path",
+        "flag": "snapshot-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "restore_article_sync_version",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "type": "object",
+            "properties": {
+              "cmsHash": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "localHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "fieldsHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "cmsHash",
+              "localHash"
+            ],
+            "additionalProperties": false,
+            "description": "current.base from articles.cmsSync.snapshot. fieldsHash also checks the slug, description, and meta fields."
+          }
+        },
+        "required": [
+          "base"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "base"
+      ],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "articlesCmsSyncKeepCms",
+    "group": "articles",
+    "action": "sync-keep-cms",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/sync/keep-cms",
+    "summary": "Keep the CMS version",
+    "description": "Resolve a sync conflict for the CMS: drop the Aranx edits of the article that are not on the CMS yet, and import the live CMS version. Pass websiteId and articleId. The dropped edits stay in list_article_sync_history, so restore_article_sync_version can bring them back.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "keep_cms_version",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "articlesCmsSyncMarkChecked",
+    "group": "articles",
+    "action": "sync-mark-checked",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/sync/mark-checked",
+    "summary": "Mark the CMS save checked",
+    "description": "Clear the notice that the CMS saved a change while Aranx was writing the article. Call it after the person checked the post on the CMS. Pass websiteId and articleId. Changes no content.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "mark_cms_save_checked",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
   },
   {
     "operationId": "articlesCmsSyncFix",
@@ -568,13 +1099,287 @@ export const commands: readonly CommandDef[] = [
     "mcpTool": "get_article_sync_snapshot"
   },
   {
+    "operationId": "articlesCmsSyncUseAranx",
+    "group": "articles",
+    "action": "sync-use-aranx",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/sync/use-aranx",
+    "summary": "Use the Aranx version",
+    "description": "Resolve a sync conflict for Aranx: overwrite the CMS version with the Aranx version. Pass websiteId, articleId, and hSeen, the hash get_cms_version returned. A draft stays unpublished. When the CMS changed since, nothing is written and liveChanged is true. Undo: restore_article_sync_version with the checkpoint of the CMS version.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "use_aranx_version",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "hSeen": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "The hash articles.cmsSync.live returned"
+          }
+        },
+        "required": [
+          "hSeen"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "hSeen"
+      ],
+      "fields": [
+        {
+          "name": "hSeen",
+          "flag": "h-seen",
+          "required": true,
+          "type": "string",
+          "description": "The hash articles.cmsSync.live returned"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "articlesUnpublish",
+    "group": "articles",
+    "action": "unpublish",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/unpublish",
+    "summary": "Unpublish an article",
+    "description": "Unpublish a published article on the connected CMS and keep it as a draft in Aranx. Pass websiteId and articleId. The post leaves the live site at once. Undo: publish_article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "unpublish_article",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "articlesUnschedule",
+    "group": "articles",
+    "action": "unschedule",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/unschedule",
+    "summary": "Unschedule an article",
+    "description": "Cancel the schedule of an article and turn it back into a draft, on Aranx and on the connected CMS. Pass websiteId and articleId. Undo: schedule_article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "unschedule_article",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "articlesCategoriesUpdate",
+    "group": "articles",
+    "action": "update-categories",
+    "method": "PUT",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/categories",
+    "summary": "Set article categories",
+    "description": "Set the CMS categories of one article. Pass websiteId, articleId, and 1 to 3 categories {id, name, slug} from list_categories; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with repush_article if the article is live.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "set_article_categories",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\d+$",
+                  "description": "CMS category ID, as a string of digits"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "categories"
+      ],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "publishingArticlesSendWebhook",
+    "group": "articles",
+    "action": "webhook",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/articles/{articleId}/webhook",
+    "summary": "Send the article webhook",
+    "description": "Send an article.published webhook that asks the receiver of an API connection (a custom site) to publish the article or save it as a draft. Pass websiteId, articleId, and requestedStatus. The receiver decides what it does; Aranx cannot undo it. Next: list_webhook_deliveries to see the result.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "articleId"
+    ],
+    "params": [
+      {
+        "name": "articleId",
+        "in": "path",
+        "flag": "article-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "send_article_webhook",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "requestedStatus": {
+            "type": "string",
+            "enum": [
+              "published",
+              "draft"
+            ],
+            "default": "published"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": [
+        {
+          "name": "requestedStatus",
+          "flag": "requested-status",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "published",
+            "draft"
+          ]
+        }
+      ]
+    }
+  },
+  {
     "operationId": "businessMemoryGet",
     "group": "business-memory",
     "action": "get",
     "method": "GET",
     "path": "/v1/websites/{websiteId}/business-memory",
     "summary": "Get the business memory",
-    "description": "Get a website's business memory: brand basics, positioning, products, customers, competitors, and the fields a person edited. memory is null until the first research run writes it.",
+    "description": "Get the business memory of one website: brand basics, positioning, products, customers, competitors, and the fields a person edited. memory is null until the first research run writes it. Generation uses it for every article. Next: update_business_memory to correct a field.",
     "access": "read",
     "websiteScoped": true,
     "pagination": "none",
@@ -582,7 +1387,329 @@ export const commands: readonly CommandDef[] = [
     "params": [],
     "ifMatch": false,
     "idempotencyKey": false,
-    "etag": false
+    "etag": false,
+    "mcpTool": "get_business_memory"
+  },
+  {
+    "operationId": "knowledgeOverridesUpdate",
+    "group": "business-memory",
+    "action": "update",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/business-memory",
+    "summary": "Update the business memory",
+    "description": "Overwrite business memory fields with your own values: positioning, ideal customer, pain points, product overview, features, pricing, audience, selling points, similar brands, and topics to avoid. Fields you omit keep their value, and later research runs keep yours. Fails with 409 while a research run locks edits. Undo: reset_business_memory_field returns a field to the researched value.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_business_memory",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "`contextRevision` from knowledge.get. The write fails with revision_conflict when the memory changed since."
+          },
+          "overrides": {
+            "type": "object",
+            "properties": {
+              "corePositioning": {
+                "type": "string"
+              },
+              "idealCustomerProfile": {
+                "type": "string"
+              },
+              "userPainPoints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "productOverview": {
+                "type": "string"
+              },
+              "productKeyFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "productPricingModel": {
+                "type": "string"
+              },
+              "productTargetAudience": {
+                "type": "string"
+              },
+              "productUniqueSellingPoints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "productCoverage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "place": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "worldwide",
+                        "multi-country",
+                        "country",
+                        "region",
+                        "city",
+                        "area"
+                      ]
+                    },
+                    "countryCode": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    }
+                  },
+                  "required": [
+                    "place",
+                    "level"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "brandsWithSimilarNames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "website_url": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "website_url",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "excludedTopics": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "maxItems": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "overrides"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "overrides"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "`contextRevision` from knowledge.get. The write fails with revision_conflict when the memory changed since."
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCustomersCreate",
+    "group": "business-memory",
+    "action": "add-customer",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/business-memory/customers",
+    "summary": "Add a customer profile",
+    "description": "Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Undo: remove_customer_profile.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "add_customer_profile",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 20
+          },
+          "painPoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 20
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "worldwide",
+                    "multi-country",
+                    "country",
+                    "region",
+                    "city",
+                    "area"
+                  ]
+                },
+                "countryCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                }
+              },
+              "required": [
+                "place",
+                "level"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "label",
+          "description",
+          "role",
+          "goals",
+          "painPoints"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "label",
+        "description",
+        "role",
+        "goals",
+        "painPoints"
+      ],
+      "fields": [
+        {
+          "name": "label",
+          "flag": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "flag": "description",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "flag": "role",
+          "required": true,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "goals",
+          "flag": "goals",
+          "required": true,
+          "type": "array",
+          "items": "string"
+        },
+        {
+          "name": "painPoints",
+          "flag": "pain-points",
+          "required": true,
+          "type": "array",
+          "items": "string"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeResearchEditLock",
+    "group": "business-memory",
+    "action": "edit-lock",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/business-memory/edit-lock",
+    "summary": "Get the edit lock",
+    "description": "Check whether a research run locks the business memory edits of a website now. lockedBy names the run kind (INITIAL_ONBOARDING, ADMIN_SCOPED, or REFRESH), or is null when edits are open. Edits fail with 409 while it is set. Poll get_research_status until the run ends.",
+    "access": "read",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_business_memory_edit_lock"
   },
   {
     "operationId": "businessMemoryHistory",
@@ -591,7 +1718,7 @@ export const commands: readonly CommandDef[] = [
     "method": "GET",
     "path": "/v1/websites/{websiteId}/business-memory/history",
     "summary": "Get business memory history",
-    "description": "Get the history of business memory fields: what research found, when it last filled each field, and every change a person made since, newest first.",
+    "description": "Get the history of business memory fields: what research found, when it last filled each field, and every change a person made since, newest first, with the value before and after. Pass websiteId and the fields to read.",
     "access": "read",
     "websiteScoped": true,
     "pagination": "none",
@@ -621,7 +1748,134 @@ export const commands: readonly CommandDef[] = [
     ],
     "ifMatch": false,
     "idempotencyKey": false,
-    "etag": false
+    "etag": false,
+    "mcpTool": "get_business_memory_history"
+  },
+  {
+    "operationId": "knowledgeUpdatesDismiss",
+    "group": "business-memory",
+    "action": "keep-edits",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/business-memory/keep-edits",
+    "summary": "Keep business memory edits",
+    "description": "Keep your values for business memory fields and drop the different values the last research run found for them. Pass websiteId and the fields. The dropped research values stay in get_business_memory_history.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "keep_business_memory_edits",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "corePositioning",
+                "idealCustomerProfile",
+                "userPainPoints",
+                "productOverview",
+                "productKeyFeatures",
+                "productPricingModel",
+                "productTargetAudience",
+                "productUniqueSellingPoints",
+                "productCoverage",
+                "brandsWithSimilarNames",
+                "excludedTopics"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "fields"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "fields",
+          "flag": "fields",
+          "required": true,
+          "type": "array",
+          "items": "string",
+          "enum": [
+            "corePositioning",
+            "idealCustomerProfile",
+            "userPainPoints",
+            "productOverview",
+            "productKeyFeatures",
+            "productPricingModel",
+            "productTargetAudience",
+            "productUniqueSellingPoints",
+            "productCoverage",
+            "brandsWithSimilarNames",
+            "excludedTopics"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCustomersRemove",
+    "group": "business-memory",
+    "action": "remove-customer",
+    "method": "DELETE",
+    "path": "/v1/websites/{websiteId}/business-memory/customers/{profileId}",
+    "summary": "Remove a customer profile",
+    "description": "Remove one ideal customer profile. Pass profileId and expectedRevision from get_business_memory. It is archived, so keywords keep their audience link. A website keeps at least one profile. It cannot be restored through the API; add_customer_profile creates a new one.",
+    "access": "danger",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "profileId"
+    ],
+    "params": [
+      {
+        "name": "profileId",
+        "in": "path",
+        "flag": "profile-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "expectedRevision",
+        "in": "query",
+        "flag": "expected-revision",
+        "required": true,
+        "type": "integer",
+        "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "remove_customer_profile"
   },
   {
     "operationId": "businessMemoryResearch",
@@ -630,7 +1884,7 @@ export const commands: readonly CommandDef[] = [
     "method": "GET",
     "path": "/v1/websites/{websiteId}/business-memory/research",
     "summary": "Get the research run",
-    "description": "Get the state of the website's research run, step by step. run is null when the website has no run. Poll while run.isActive is true.",
+    "description": "Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. When a step failed, call retry_research.",
     "access": "read",
     "websiteScoped": true,
     "pagination": "none",
@@ -638,7 +1892,408 @@ export const commands: readonly CommandDef[] = [
     "params": [],
     "ifMatch": false,
     "idempotencyKey": false,
-    "etag": false
+    "etag": false,
+    "mcpTool": "get_research_status"
+  },
+  {
+    "operationId": "knowledgeResearchRetry",
+    "group": "business-memory",
+    "action": "research-retry",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/business-memory/research/retry",
+    "summary": "Retry the research run",
+    "description": "Restart the failed research run of a website from the step that failed. Pass websiteId. The run calls paid research providers, takes minutes, and cannot be undone. Fields a person edited keep their values. Next: poll get_research_status.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "retry_research",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "knowledgeOverridesReset",
+    "group": "business-memory",
+    "action": "reset-field",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/business-memory/fields/{field}/reset",
+    "summary": "Reset a business memory field",
+    "description": "Drop your value for one business memory field, so it shows the value research found again. Pass websiteId and the field. Your value is lost, but get_business_memory_history keeps it.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "field"
+    ],
+    "params": [
+      {
+        "name": "field",
+        "in": "path",
+        "flag": "field",
+        "required": true,
+        "type": "string",
+        "enum": [
+          "corePositioning",
+          "idealCustomerProfile",
+          "userPainPoints",
+          "productOverview",
+          "productKeyFeatures",
+          "productPricingModel",
+          "productTargetAudience",
+          "productUniqueSellingPoints",
+          "productCoverage",
+          "brandsWithSimilarNames",
+          "excludedTopics"
+        ]
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "reset_business_memory_field",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeBasicsUpdate",
+    "group": "business-memory",
+    "action": "update-basics",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/business-memory/basics",
+    "summary": "Update brand basics",
+    "description": "Update the brand basics of a website: name, business category, content language, target country, and blog URL. Omitted fields stay as they are. They steer every new article and keyword. Undo: send the old values.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_brand_basics",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`website.updatedAt` from knowledge.get. The write fails with revision_conflict when the website changed since."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "businessCategory": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ECOMMERCE",
+                  "SAAS",
+                  "LOCAL",
+                  "BLOG",
+                  "MARKETPLACE",
+                  "OTHER"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contentLanguage": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12,
+            "description": "Language code, for example `en` or `fr`."
+          },
+          "targetCountry": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12,
+            "description": "Country code, for example `US`."
+          },
+          "blogUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": [
+        {
+          "name": "expectedUpdatedAt",
+          "flag": "expected-updated-at",
+          "required": false,
+          "type": "string",
+          "format": "date-time",
+          "description": "`website.updatedAt` from knowledge.get. The write fails with revision_conflict when the website changed since."
+        },
+        {
+          "name": "name",
+          "flag": "name",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "businessCategory",
+          "flag": "business-category",
+          "required": false,
+          "type": "string",
+          "enum": [
+            "ECOMMERCE",
+            "SAAS",
+            "LOCAL",
+            "BLOG",
+            "MARKETPLACE",
+            "OTHER"
+          ],
+          "nullable": true
+        },
+        {
+          "name": "contentLanguage",
+          "flag": "content-language",
+          "required": false,
+          "type": "string",
+          "description": "Language code, for example `en` or `fr`."
+        },
+        {
+          "name": "targetCountry",
+          "flag": "target-country",
+          "required": false,
+          "type": "string",
+          "description": "Country code, for example `US`."
+        },
+        {
+          "name": "blogUrl",
+          "flag": "blog-url",
+          "required": false,
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCustomersUpdate",
+    "group": "business-memory",
+    "action": "update-customer",
+    "method": "PUT",
+    "path": "/v1/websites/{websiteId}/business-memory/customers/{profileId}",
+    "summary": "Update a customer profile",
+    "description": "Replace the fields of one ideal customer profile. Pass websiteId, profileId and expectedRevision from get_business_memory, and every field; regions are kept when omitted. Undo: send the old values.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "profileId"
+    ],
+    "params": [
+      {
+        "name": "profileId",
+        "in": "path",
+        "flag": "profile-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_customer_profile",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 20
+          },
+          "painPoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 20
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "place": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "worldwide",
+                    "multi-country",
+                    "country",
+                    "region",
+                    "city",
+                    "area"
+                  ]
+                },
+                "countryCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                }
+              },
+              "required": [
+                "place",
+                "level"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "label",
+          "description",
+          "role",
+          "goals",
+          "painPoints"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "expectedRevision",
+        "label",
+        "description",
+        "role",
+        "goals",
+        "painPoints"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": true,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "label",
+          "flag": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "flag": "description",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "flag": "role",
+          "required": true,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "goals",
+          "flag": "goals",
+          "required": true,
+          "type": "array",
+          "items": "string"
+        },
+        {
+          "name": "painPoints",
+          "flag": "pain-points",
+          "required": true,
+          "type": "array",
+          "items": "string"
+        }
+      ]
+    }
   },
   {
     "operationId": "catalogStatus",
@@ -675,6 +2330,152 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "list_categories"
+  },
+  {
+    "operationId": "categoriesCreate",
+    "group": "categories",
+    "action": "create",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/categories",
+    "summary": "Create a category",
+    "description": "Create a blog category on a website connected through the Aranx API (a custom site). Pass websiteId, name, and optionally slug and parent. Other CMS types manage categories in their own admin. Returns the category. Undo: rename it with update_category; categories cannot be deleted here.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "create_category",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parent": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Parent category ID"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "name"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "flag": "name",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "slug",
+          "flag": "slug",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "parent",
+          "flag": "parent",
+          "required": false,
+          "type": "integer",
+          "description": "Parent category ID"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "categoriesUpdate",
+    "group": "categories",
+    "action": "update",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/categories/{categoryId}",
+    "summary": "Update a category",
+    "description": "Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass websiteId, categoryId from list_categories, and the fields to change. Undo: send the old values.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "categoryId"
+    ],
+    "params": [
+      {
+        "name": "categoryId",
+        "in": "path",
+        "flag": "category-id",
+        "required": true,
+        "type": "integer",
+        "description": "CMS category ID"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_category",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parent": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Parent category ID"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": [
+        {
+          "name": "name",
+          "flag": "name",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "slug",
+          "flag": "slug",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "parent",
+          "flag": "parent",
+          "required": false,
+          "type": "integer",
+          "description": "Parent category ID"
+        }
+      ]
+    }
   },
   {
     "operationId": "collectionsList",
@@ -777,6 +2578,362 @@ export const commands: readonly CommandDef[] = [
     "mcpTool": "get_competitor"
   },
   {
+    "operationId": "knowledgeCompetitorsAdd",
+    "group": "competitors",
+    "action": "create",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/competitors",
+    "summary": "Add a competitor",
+    "description": "Add a competitor to the business memory of a website. Pass websiteId, url, and optionally name and description. The next research run collects its content and rankings. Undo: remove_competitor.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "add_competitor",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usageTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRODUCT_COMPARISON",
+                "KEYWORD_RESEARCH",
+                "STRATEGY_EVIDENCE",
+                "BRAND_LEXICON"
+              ]
+            },
+            "minItems": 1,
+            "description": "What Aranx uses the competitor for. Defaults to all uses."
+          },
+          "relationshipReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it competes with the website."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "url"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "name",
+          "flag": "name",
+          "required": false,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "flag": "url",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "flag": "description",
+          "required": false,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "usageTypes",
+          "flag": "usage-types",
+          "required": false,
+          "type": "array",
+          "items": "string",
+          "enum": [
+            "PRODUCT_COMPARISON",
+            "KEYWORD_RESEARCH",
+            "STRATEGY_EVIDENCE",
+            "BRAND_LEXICON"
+          ],
+          "description": "What Aranx uses the competitor for. Defaults to all uses."
+        },
+        {
+          "name": "relationshipReason",
+          "flag": "relationship-reason",
+          "required": false,
+          "type": "string",
+          "nullable": true,
+          "description": "Why it competes with the website."
+        },
+        {
+          "name": "confidence",
+          "flag": "confidence",
+          "required": false,
+          "type": "number"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCompetitorsUpdate",
+    "group": "competitors",
+    "action": "update",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/competitors/{competitorId}",
+    "summary": "Update a competitor",
+    "description": "Update one competitor: pass url, and name or description to change. Changing its url drops the rankings stored for the old address; the next research run collects new ones. Undo: send the old values.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "competitorId"
+    ],
+    "params": [
+      {
+        "name": "competitorId",
+        "in": "path",
+        "flag": "competitor-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_competitor",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usageTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRODUCT_COMPARISON",
+                "KEYWORD_RESEARCH",
+                "STRATEGY_EVIDENCE",
+                "BRAND_LEXICON"
+              ]
+            },
+            "minItems": 1,
+            "description": "What Aranx uses the competitor for. Defaults to all uses."
+          },
+          "relationshipReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it competes with the website."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "url"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "name",
+          "flag": "name",
+          "required": false,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "url",
+          "flag": "url",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "flag": "description",
+          "required": false,
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "usageTypes",
+          "flag": "usage-types",
+          "required": false,
+          "type": "array",
+          "items": "string",
+          "enum": [
+            "PRODUCT_COMPARISON",
+            "KEYWORD_RESEARCH",
+            "STRATEGY_EVIDENCE",
+            "BRAND_LEXICON"
+          ],
+          "description": "What Aranx uses the competitor for. Defaults to all uses."
+        },
+        {
+          "name": "relationshipReason",
+          "flag": "relationship-reason",
+          "required": false,
+          "type": "string",
+          "nullable": true,
+          "description": "Why it competes with the website."
+        },
+        {
+          "name": "confidence",
+          "flag": "confidence",
+          "required": false,
+          "type": "number"
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCompetitorsRemove",
+    "group": "competitors",
+    "action": "delete",
+    "method": "DELETE",
+    "path": "/v1/websites/{websiteId}/competitors/{competitorId}",
+    "summary": "Remove a competitor",
+    "description": "Delete one competitor and its research. A website keeps at least 5 competitors. This cannot be undone; add_competitor adds it back without the old research.",
+    "access": "danger",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "competitorId"
+    ],
+    "params": [
+      {
+        "name": "competitorId",
+        "in": "path",
+        "flag": "competitor-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "expectedRevision",
+        "in": "query",
+        "flag": "expected-revision",
+        "required": false,
+        "type": "integer",
+        "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "remove_competitor"
+  },
+  {
     "operationId": "knowledgeCompetitorsResearchHistory",
     "group": "competitors",
     "action": "research-history",
@@ -821,6 +2978,357 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "get_competitor_research_history"
+  },
+  {
+    "operationId": "knowledgeCompetitorsResearchUpdatesDismiss",
+    "group": "competitors",
+    "action": "research-keep-edits",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/competitors/{competitorId}/research/keep-edits",
+    "summary": "Keep competitor research edits",
+    "description": "Keep your values for research fields of a competitor and drop the different values the last research run found for them. The dropped values stay in get_competitor_research_history.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "competitorId"
+    ],
+    "params": [
+      {
+        "name": "competitorId",
+        "in": "path",
+        "flag": "competitor-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "keep_competitor_research_edits",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "productOverview",
+                "differentiationAngle",
+                "pricingApproach",
+                "targetAudience",
+                "keyFeatures",
+                "competitiveStrengths",
+                "competitiveWeaknesses",
+                "primaryUseCases",
+                "userPainPoints"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 9
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "fields"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "fields",
+          "flag": "fields",
+          "required": true,
+          "type": "array",
+          "items": "string",
+          "enum": [
+            "productOverview",
+            "differentiationAngle",
+            "pricingApproach",
+            "targetAudience",
+            "keyFeatures",
+            "competitiveStrengths",
+            "competitiveWeaknesses",
+            "primaryUseCases",
+            "userPainPoints"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCompetitorsResearchRestore",
+    "group": "competitors",
+    "action": "research-restore",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/competitors/{competitorId}/research/restore",
+    "summary": "Restore competitor research",
+    "description": "Drop your values for research fields of a competitor, so they show what research found again. Pass websiteId, competitorId, and fields. Your values stay in get_competitor_research_history.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "competitorId"
+    ],
+    "params": [
+      {
+        "name": "competitorId",
+        "in": "path",
+        "flag": "competitor-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "restore_competitor_research",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "productOverview",
+                "differentiationAngle",
+                "pricingApproach",
+                "targetAudience",
+                "keyFeatures",
+                "competitiveStrengths",
+                "competitiveWeaknesses",
+                "primaryUseCases",
+                "userPainPoints"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 9
+          },
+          "expectedResearch": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "maxItems": 200
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "productOverview",
+                "differentiationAngle",
+                "pricingApproach",
+                "targetAudience",
+                "keyFeatures",
+                "competitiveStrengths",
+                "competitiveWeaknesses",
+                "primaryUseCases",
+                "userPainPoints"
+              ]
+            },
+            "description": "The research values you chose, by field. The restore fails with a conflict when research has written other values since."
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "fields"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "Revision read with the record. The write fails with revision_conflict when someone changed it since."
+        },
+        {
+          "name": "fields",
+          "flag": "fields",
+          "required": true,
+          "type": "array",
+          "items": "string",
+          "enum": [
+            "productOverview",
+            "differentiationAngle",
+            "pricingApproach",
+            "targetAudience",
+            "keyFeatures",
+            "competitiveStrengths",
+            "competitiveWeaknesses",
+            "primaryUseCases",
+            "userPainPoints"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "operationId": "knowledgeCompetitorsResearchUpdate",
+    "group": "competitors",
+    "action": "update-research",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/competitors/{competitorId}/research",
+    "summary": "Correct competitor research",
+    "description": "Correct the product research of one competitor: overview, how they stand out, pricing, audience, features, strengths, weaknesses, use cases, and user pain points. Fields you omit keep their value, and later research runs keep yours. Undo: restore_competitor_research.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "competitorId"
+    ],
+    "params": [
+      {
+        "name": "competitorId",
+        "in": "path",
+        "flag": "competitor-id",
+        "required": true,
+        "type": "string",
+        "format": "uuid"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "update_competitor_research",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The competitor's `revision`. The write fails with revision_conflict when it changed since."
+          },
+          "overrides": {
+            "type": "object",
+            "properties": {
+              "productOverview": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "differentiationAngle": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "pricingApproach": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "targetAudience": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "keyFeatures": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "maxItems": 30
+              },
+              "competitiveStrengths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "maxItems": 30
+              },
+              "competitiveWeaknesses": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "maxItems": 30
+              },
+              "primaryUseCases": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "maxItems": 30
+              },
+              "userPainPoints": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "maxItems": 30
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "overrides"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "overrides"
+      ],
+      "fields": [
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": false,
+          "type": "integer",
+          "description": "The competitor's `revision`. The write fails with revision_conflict when it changed since."
+        }
+      ]
+    }
   },
   {
     "operationId": "contentSettingsImagesGet",
@@ -911,6 +3419,96 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "get_format_mix"
+  },
+  {
+    "operationId": "formatsSetLevel",
+    "group": "formats",
+    "action": "update",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}/formats/{formatKey}",
+    "summary": "Set a format level",
+    "description": "Set how often new articles use one format: OFTEN, SOMETIMES, or OFF. Pass the category and revision from get_format_mix; a stale revision fails with 409. Shares follow from the levels (OFTEN counts 3, SOMETIMES 1). OFF affects only new keywords; planned keywords keep their format. Every format OFF pauses keyword generation. Undo: set the old level.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "formatKey"
+    ],
+    "params": [
+      {
+        "name": "formatKey",
+        "in": "path",
+        "flag": "format-key",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "set_format_level",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "OFTEN",
+              "SOMETIMES",
+              "OFF"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "category",
+          "level",
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "category",
+        "level",
+        "expectedRevision"
+      ],
+      "fields": [
+        {
+          "name": "category",
+          "flag": "category",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "flag": "level",
+          "required": true,
+          "type": "string",
+          "enum": [
+            "OFTEN",
+            "SOMETIMES",
+            "OFF"
+          ]
+        },
+        {
+          "name": "expectedRevision",
+          "flag": "expected-revision",
+          "required": true,
+          "type": "integer"
+        }
+      ]
+    }
   },
   {
     "operationId": "ideasList",
@@ -1688,6 +4286,78 @@ export const commands: readonly CommandDef[] = [
     }
   },
   {
+    "operationId": "membersList",
+    "group": "members",
+    "action": "list",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/members",
+    "summary": "List website members",
+    "description": "List who can reach one website: the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. Pass websiteId. Read-only; members are managed in the app.",
+    "access": "read",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "list_website_members"
+  },
+  {
+    "operationId": "accountOrganizationGet",
+    "group": "organization",
+    "action": "get",
+    "method": "GET",
+    "path": "/v1/organization",
+    "summary": "Get the organization",
+    "description": "Get the organization you are an admin of: name, admin count, and its subscription summary (trial, active, past due). Use it for billing questions. Fails with 403 organization_admin_required when you are not an admin of an organization.",
+    "access": "read",
+    "websiteScoped": false,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_organization"
+  },
+  {
+    "operationId": "adminsList",
+    "group": "organization",
+    "action": "admins",
+    "method": "GET",
+    "path": "/v1/organization/admins",
+    "summary": "List admins",
+    "description": "List the admins of your organization and the pending admin invites. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.",
+    "access": "read",
+    "websiteScoped": false,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "list_admins"
+  },
+  {
+    "operationId": "billingSubscriptionsList",
+    "group": "organization",
+    "action": "subscriptions",
+    "method": "GET",
+    "path": "/v1/organization/subscriptions",
+    "summary": "Get subscription status",
+    "description": "Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it before costly work to check that a website is paid or in trial. Fails with 403 when you are not an admin of an organization.",
+    "access": "read",
+    "websiteScoped": false,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_subscription_status"
+  },
+  {
     "operationId": "productsList",
     "group": "products",
     "action": "list",
@@ -1812,13 +4482,42 @@ export const commands: readonly CommandDef[] = [
     "mcpTool": "get_publishing_connection"
   },
   {
+    "operationId": "publishingConnectionTest",
+    "group": "publishing",
+    "action": "connection-test",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/publishing/connection/test",
+    "summary": "Test the CMS connection",
+    "description": "Check that Aranx can reach the CMS of a website now, and save the result on the connection. Pass websiteId. Use it when a publish fails. Returns whether the connection works and the error. Changes no content.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "test_publishing_connection",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
     "operationId": "indexNowGet",
     "group": "publishing",
     "action": "indexnow",
     "method": "GET",
     "path": "/v1/websites/{websiteId}/publishing/indexnow",
     "summary": "Get the IndexNow setup",
-    "description": "Get the IndexNow setup of a website connected through the Aranx API: the key, the key file each host must serve at its root, and whether Aranx found it. indexNow is null when IndexNow is off or the website has no active API connection.",
+    "description": "Get the IndexNow setup of a website connected through the Aranx API (a custom site). Pass websiteId. Returns indexNow with key, keyFile (the file each host serves at its root), and hosts with their status (not_set_up, verified, or failing), last checks, and lastError. indexNow is null when IndexNow is off or the website has no active API connection. Use it when IndexNow pings fail or to tell a developer which key file to host.",
     "access": "read",
     "websiteScoped": true,
     "pagination": "none",
@@ -1826,7 +4525,92 @@ export const commands: readonly CommandDef[] = [
     "params": [],
     "ifMatch": false,
     "idempotencyKey": false,
-    "etag": false
+    "etag": false,
+    "mcpTool": "get_indexnow_settings"
+  },
+  {
+    "operationId": "publishingLocalArticlesPublish",
+    "group": "publishing",
+    "action": "publish-local",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/publishing/publish-local",
+    "summary": "Publish local articles",
+    "description": "Publish every local article that was written before the CMS was connected. Needs the PUBLISH method (set_publishing_method). Returns the published, failed, and blocked counts. Each post goes live on the customer's site; undo one by one with unpublish_article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "publish_local_articles",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "publishingSettingsUpdate",
+    "group": "publishing",
+    "action": "update-method",
+    "method": "PUT",
+    "path": "/v1/websites/{websiteId}/publishing/method",
+    "summary": "Set the publishing method",
+    "description": "Set how new articles reach the CMS: PUBLISH publishes at once, DRAFT saves a draft, MANUAL waits for a person. Pass websiteId and publishingMethod. Applies to articles written after the change. Undo: set the old method.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "set_publishing_method",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "publishingMethod": {
+            "type": "string",
+            "enum": [
+              "PUBLISH",
+              "DRAFT",
+              "MANUAL"
+            ]
+          }
+        },
+        "required": [
+          "publishingMethod"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "publishingMethod"
+      ],
+      "fields": [
+        {
+          "name": "publishingMethod",
+          "flag": "publishing-method",
+          "required": true,
+          "type": "string",
+          "enum": [
+            "PUBLISH",
+            "DRAFT",
+            "MANUAL"
+          ]
+        }
+      ]
+    }
   },
   {
     "operationId": "publishingWebhookGet",
@@ -1901,6 +4685,74 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "list_webhook_deliveries"
+  },
+  {
+    "operationId": "publishingWebhookDeliveriesResend",
+    "group": "publishing",
+    "action": "webhook-deliveries-resend",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/publishing/webhook/deliveries/{deliveryLogId}/resend",
+    "summary": "Resend a webhook delivery",
+    "description": "Send a logged webhook delivery again, with the current article data, and return the new delivery result. Pass websiteId and deliveryLogId from list_webhook_deliveries. The receiver acts on it again; Aranx cannot undo that.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [
+      "deliveryLogId"
+    ],
+    "params": [
+      {
+        "name": "deliveryLogId",
+        "in": "path",
+        "flag": "delivery-log-id",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "resend_webhook_delivery",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
+  },
+  {
+    "operationId": "publishingWebhookTest",
+    "group": "publishing",
+    "action": "webhook-test",
+    "method": "POST",
+    "path": "/v1/websites/{websiteId}/publishing/webhook/test",
+    "summary": "Send a test webhook",
+    "description": "Send a signed test event to the webhook URL of an API connection and return the delivery result (status, response code, error). Pass websiteId. Use it to check a receiver. The test event changes no article.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "send_test_webhook",
+    "body": {
+      "required": false,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "requiredFields": [],
+      "fields": []
+    }
   },
   {
     "operationId": "scheduleGet",
@@ -2016,7 +4868,7 @@ export const commands: readonly CommandDef[] = [
     "method": "GET",
     "path": "/v1/websites/{websiteId}/seo/backlinks",
     "summary": "List backlinks",
-    "description": "List the website's backlinks from the last weekly sync, strongest first, a page at a time. status is ready once a sync finished, syncing before the first one ends, and trial while a trial waits to convert (trials do not sync). Fails with 409 backlinks_off when the website does not track backlinks.",
+    "description": "List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends and trial while a trial waits to convert. Filter with state (live or lost). Pages of 25: pass nextCursor as cursor. Fails with 409 backlinks_off when the website does not track backlinks.",
     "access": "read",
     "websiteScoped": true,
     "pagination": "cursor",
@@ -2056,7 +4908,44 @@ export const commands: readonly CommandDef[] = [
     ],
     "ifMatch": false,
     "idempotencyKey": false,
-    "etag": false
+    "etag": false,
+    "mcpTool": "get_backlinks_report"
+  },
+  {
+    "operationId": "seoBingWebmasterGet",
+    "group": "seo",
+    "action": "bing-webmaster",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/seo/bing-webmaster",
+    "summary": "Get Bing Webmaster Tools",
+    "description": "Get the Bing Webmaster Tools state of a website: not connected, reconnect, site missing, unverified (with the verification values), or ready with its sitemaps, URL quota, and submitted article URLs. Connect Bing in the app when it is not connected.",
+    "access": "read",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_bing_webmaster"
+  },
+  {
+    "operationId": "seoSearchConsoleGet",
+    "group": "seo",
+    "action": "search-console",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/seo/search-console",
+    "summary": "Get the Search Console report",
+    "description": "Get the Search Console state of a website and, once a property is picked, its performance report from Google: clicks, impressions, CTR, and position over time, top queries, and top pages. Connect Search Console in the app when it is not connected.",
+    "access": "read",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "mcpTool": "get_search_console_report"
   },
   {
     "operationId": "seoVisibilityGet",
@@ -2137,5 +5026,54 @@ export const commands: readonly CommandDef[] = [
     "idempotencyKey": false,
     "etag": false,
     "mcpTool": "get_website"
+  },
+  {
+    "operationId": "websitesRename",
+    "group": "websites",
+    "action": "update",
+    "method": "PATCH",
+    "path": "/v1/websites/{websiteId}",
+    "summary": "Rename a website",
+    "description": "Rename a website. Pass websiteId and name. Article and keyword generation use the name as the brand name, and the app and emails show it. Names need not be unique. Fails with 409 context_run_active while Aranx sets up or refreshes Business Memory. Returns the saved name, trimmed. Undo: rename it again.",
+    "access": "write",
+    "websiteScoped": true,
+    "pagination": "none",
+    "positionals": [],
+    "params": [],
+    "ifMatch": false,
+    "idempotencyKey": true,
+    "etag": false,
+    "mcpTool": "rename_website",
+    "body": {
+      "required": true,
+      "contentType": "application/json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The new name."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "requiredFields": [
+        "name"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "flag": "name",
+          "required": true,
+          "type": "string",
+          "description": "The new name."
+        }
+      ]
+    }
   }
 ];

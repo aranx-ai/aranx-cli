@@ -18,4 +18,8 @@ export const overrides: Record<string, CommandOverride> = {
   articlesGet: { raw: { param: 'format', values: ['markdown', 'html'], field: 'content' } },
   articlesCmsSyncSnapshot: { action: 'sync-snapshot' },
   publishingWebhookDeliveriesAttempts: { action: 'webhook-attempts' },
+  knowledgeCustomersCreate: { action: 'add-customer' },
+  knowledgeCustomersUpdate: { action: 'update-customer' },
+  knowledgeCustomersRemove: { action: 'remove-customer' },
+  knowledgeOverridesReset: { action: 'reset-field' },
 };
