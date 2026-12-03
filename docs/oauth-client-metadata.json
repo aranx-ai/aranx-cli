@@ -1,0 +1,10 @@
+{
+  "client_id": "https://aranx-ai.github.io/cli/oauth-client-metadata.json",
+  "client_name": "Aranx CLI",
+  "client_uri": "https://github.com/aranx-ai/aranx-cli",
+  "redirect_uris": ["http://127.0.0.1/callback"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "aranx.read aranx.write"
+}

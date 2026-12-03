@@ -1,0 +1,66 @@
+name: Spec sync
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Regenerate from docs.aranx.com
+        run: pnpm generate && pnpm docs
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet -- spec src/generated docs/commands.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- spec src/generated docs/commands.md
+          fi
+      - name: Test the new commands
+        id: test
+        if: steps.diff.outputs.changed == 'true'
+        continue-on-error: true
+        run: pnpm typecheck && pnpm test && pnpm build
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+        run: |
+          branch=spec-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add spec src/generated docs/commands.md
+          git commit -m "Sync the command table with docs.aranx.com/openapi.json"
+          git push --force origin "$branch"
+          body="Regenerated from https://docs.aranx.com/openapi.json by the spec-sync workflow.
+
+          Typecheck, tests, and build: ${TEST_OUTCOME}.
+
+          Check the new command names in docs/commands.md. Rename any that read badly in src/overrides.ts.
+          CI does not run on pull requests opened with GITHUB_TOKEN. Close and reopen this pull request to start it."
+          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --body "$body"
+          else
+            gh pr create --head "$branch" --base main --title "Sync with the API spec" --body "$body"
+          fi
