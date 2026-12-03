@@ -1,0 +1,61 @@
+{
+  "name": "aranx",
+  "version": "0.1.0",
+  "description": "Command-line client for the Aranx API",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "aranx": "dist/aranx.js"
+  },
+  "files": [
+    "dist/aranx.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aranx-ai/aranx-cli.git"
+  },
+  "homepage": "https://github.com/aranx-ai/aranx-cli#readme",
+  "bugs": {
+    "url": "https://github.com/aranx-ai/aranx-cli/issues"
+  },
+  "keywords": [
+    "aranx",
+    "cli",
+    "seo",
+    "blog",
+    "openapi"
+  ],
+  "scripts": {
+    "generate": "tsx scripts/generate.ts",
+    "generate:check": "tsx scripts/generate.ts --spec spec/openapi.json && tsx scripts/docs.ts && git diff --exit-code -- spec src/generated docs/commands.md",
+    "docs": "tsx scripts/docs.ts",
+    "build": "tsup",
+    "dev": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "tsup"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "^22.19.0",
+    "openapi-typescript": "7.13.0",
+    "tsup": "9.0.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
