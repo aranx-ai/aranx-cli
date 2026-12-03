@@ -54,8 +54,10 @@ jobs:
       - name: Run the packed tarball with npx
         shell: bash
         run: |
-          tarball="$(pwd)/$(ls aranx-*.tgz)"
-          mkdir -p "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cp aranx-*.tgz "$RUNNER_TEMP/smoke/"
+          cd "$RUNNER_TEMP/smoke"
+          tarball="./$(ls aranx-*.tgz)"
           npx --yes "$tarball" --version
           npx --yes "$tarball" --help > help.txt
           grep -q "aranx <group> <action>" help.txt

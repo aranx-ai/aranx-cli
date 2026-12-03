@@ -25,6 +25,8 @@ export interface RetryPolicy {
   maxAttempts: number;
   /** A Retry-After longer than this is not waited for. */
   maxWaitMs: number;
+  /** A request without an answer after this long fails as a network error. */
+  timeoutMs: number;
   /** Wait before a retry after a network error, doubled each time. */
   networkBackoffMs: number;
 }
@@ -54,6 +56,7 @@ export const DEFAULT_RETRY: RetryPolicy = {
   maxAttempts: 3,
   maxWaitMs: 60_000,
   networkBackoffMs: 500,
+  timeoutMs: 60_000,
 };
 
 export function createStores(dir: string) {

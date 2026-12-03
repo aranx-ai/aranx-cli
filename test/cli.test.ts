@@ -497,3 +497,15 @@ describe('help and completion', () => {
     expect(result.err).toContain('Did you mean "aranx keywords"?');
   });
 });
+
+describe('website commands', () => {
+  it('takes the website as the argument of `websites get`', async () => {
+    const fetch = api({
+      extra: (request) =>
+        request.url.pathname === `/v1/websites/${WEBSITE_A}` ? json({ id: WEBSITE_A }) : undefined,
+    });
+    const result = await runCli(['websites', 'get', 'shop-a.com'], { fetch, env: KEY });
+    expect(result.code, result.err).toBe(0);
+    expect(fetch.requests.at(-1)!.url.pathname).toBe(`/v1/websites/${WEBSITE_A}`);
+  });
+});

@@ -160,6 +160,7 @@ export class ApiClient {
           headers,
           body: options.body === undefined ? undefined : JSON.stringify(options.body),
           redirect: 'manual',
+          signal: AbortSignal.timeout(ctx.retry.timeoutMs),
         });
       } catch (error) {
         const reason =

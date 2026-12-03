@@ -82,6 +82,7 @@ async function fetchJson(
       ...init,
       headers: { accept: 'application/json', 'user-agent': USER_AGENT, ...init.headers },
       redirect: 'manual',
+      signal: AbortSignal.timeout(ctx.retry.timeoutMs),
     });
   } catch (error) {
     const reason =

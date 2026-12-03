@@ -149,6 +149,15 @@ export async function runGenerated(
 ): Promise<number> {
   const parsed = parseFlags(argv, [...GLOBAL_FLAGS, ...allFlags(command)]);
   const { flags, positionals } = parsed;
+  // `aranx websites get example.com`: a website path takes the website as its argument.
+  if (
+    command.path.endsWith('{websiteId}') &&
+    command.positionals.length === 0 &&
+    positionals.length === 1 &&
+    flags.website === undefined
+  ) {
+    flags.website = positionals.shift();
+  }
   if (flags.help) {
     ctx.io.stdout.write(
       commandHelp(command, ctx.color, Math.min(ctx.io.stdout.columns ?? 100, 100)),
@@ -162,6 +171,16 @@ export async function runGenerated(
   }
 
   validateInput(command, flags, positionals);
+  if (
+    command.access === 'danger' &&
+    flags.yes !== true &&
+    !(ctx.io.stdinIsTTY && ctx.io.stderr.isTTY)
+  ) {
+    throw new UsageError(
+      `"aranx ${command.group} ${command.action}" needs confirmation.`,
+      'Pass --yes to confirm when no terminal is attached.',
+    );
+  }
   const api = await createApi(ctx);
 
   const website = command.websiteScoped
