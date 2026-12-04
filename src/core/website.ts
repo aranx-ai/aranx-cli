@@ -37,7 +37,7 @@ async function listWebsites(api: ApiClient): Promise<WebsiteSummary[]> {
     path: '/v1/websites',
     query: { limit: 100 },
   })) {
-    all.push(...page.data);
+    all.push(...page.items);
   }
   return all;
 }

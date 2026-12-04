@@ -25,7 +25,14 @@
         "tags": ["Website keywords"],
         "summary": "List keywords",
         "x-access": "read",
-        "x-pagination": "cursor",
+        "x-pagination": {
+          "style": "cursor",
+          "cursorParam": "cursor",
+          "limitParam": "limit",
+          "nextCursorField": "nextCursor",
+          "hasMoreField": "hasMore",
+          "itemsField": "data"
+        },
         "parameters": [
           { "$ref": "#/components/parameters/Limit" },
           { "$ref": "#/components/parameters/Cursor" },
@@ -125,6 +132,88 @@
           }
         },
         "responses": { "201": { "description": "created" } }
+      }
+    },
+    "/v1/websites/{websiteId}/articles/{articleId}/sync-history": {
+      "get": {
+        "operationId": "articleSyncHistoryList",
+        "tags": ["Website articles"],
+        "x-access": "read",
+        "x-pagination": {
+          "style": "cursor",
+          "cursorParam": "cursor",
+          "limitParam": "limit",
+          "nextCursorField": "nextCursor",
+          "itemsField": "entries"
+        },
+        "parameters": [
+          { "$ref": "#/components/parameters/WebsiteId" },
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Cursor" },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entries": { "type": "array", "items": { "type": "object" } },
+                    "nextCursor": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/websites/{websiteId}/publishing/webhook/deliveries": {
+      "get": {
+        "operationId": "webhookDeliveriesList",
+        "tags": ["Website publishing"],
+        "x-access": "read",
+        "x-pagination": {
+          "style": "page",
+          "pageParam": "page",
+          "pageField": "page",
+          "pageSizeField": "pageSize",
+          "totalField": "total",
+          "itemsField": "logs"
+        },
+        "parameters": [
+          { "$ref": "#/components/parameters/WebsiteId" },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "logs": { "type": "array", "items": { "type": "object" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "pageSize": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/websites/{websiteId}/business-memory": {

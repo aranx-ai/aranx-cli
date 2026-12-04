@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- `--all` works on every paged list. The generator reads the object form of `x-pagination` (cursor and numbered pages, with their field names), so `articles sync-history` and `publishing webhook-deliveries` now take `--all`.
+
 ## [0.1.0]
 
 ### Added

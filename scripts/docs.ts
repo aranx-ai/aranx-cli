@@ -9,6 +9,7 @@ import { commandFlags, dataOnlyFields, usageLine } from '../src/commands/flags.t
 import { BUILTIN_HELP } from '../src/commands/help.ts';
 import type { FlagSpec } from '../src/core/args.ts';
 import { commands, groups, specInfo } from '../src/generated/commands.ts';
+import type { CommandDef } from '../src/types.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -26,6 +27,20 @@ function flagRows(flags: FlagSpec[]): string[] {
     (flag) =>
       `| \`--${flag.name}\` | ${escapeCell(typeOf(flag))} | ${flag.required ? 'yes' : ''} | ${escapeCell(flag.description ?? '')} |`,
   );
+}
+
+function pagesLine(command: CommandDef): string | undefined {
+  const pagination = command.pagination;
+  if (!pagination) return undefined;
+  const names =
+    pagination.style === 'cursor'
+      ? [pagination.cursorParam, pagination.limitParam]
+      : [pagination.pageParam];
+  const flags = names
+    .map((name) => command.params.find((param) => param.in === 'query' && param.name === name))
+    .filter((param) => param !== undefined)
+    .map((param) => `\`--${param.flag}\``);
+  return `- Pages: ${pagination.style} (${[...flags, '`--all`'].join(', ')})`;
 }
 
 const ACCESS_TEXT = {
@@ -65,8 +80,8 @@ for (const group of groups) {
     lines.push('```', usageLine(command), '```', '');
     lines.push(`- API: \`${command.method} ${command.path}\``);
     lines.push(`- Access: ${ACCESS_TEXT[command.access]}`);
-    if (command.pagination === 'cursor')
-      lines.push('- Pages: cursor (`--cursor`, `--limit`, `--all`)');
+    const pages = pagesLine(command);
+    if (pages) lines.push(pages);
     if (command.etag) lines.push('- Returns an ETag');
     lines.push('');
     if (command.description) lines.push(command.description, '');

@@ -63,7 +63,7 @@ export function commandFlags(command: CommandDef): {
   const common: FlagSpec[] = [];
   if (command.websiteScoped) common.push(COMMON_COMMAND_FLAGS.website);
   if (command.body) common.push(COMMON_COMMAND_FLAGS.data);
-  if (command.pagination === 'cursor') common.push(COMMON_COMMAND_FLAGS.all);
+  if (command.pagination) common.push(COMMON_COMMAND_FLAGS.all);
   if (command.ifMatch) common.push(COMMON_COMMAND_FLAGS.ifMatch);
   if (command.method !== 'GET') common.push(COMMON_COMMAND_FLAGS.idempotencyKey);
   if (command.access === 'danger') common.push(COMMON_COMMAND_FLAGS.yes);

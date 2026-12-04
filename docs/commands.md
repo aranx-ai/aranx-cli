@@ -336,6 +336,7 @@ aranx articles sync-history <article-id> [flags]
 
 - API: `GET /v1/websites/{websiteId}/articles/{articleId}/sync-history`
 - Access: read
+- Pages: cursor (`--cursor`, `--limit`, `--all`)
 
 List the CMS sync history of one article, newest first: each push, import, conflict, resolution, pause, and failed write, with its direction, who caused it, the changed fields, the words added and removed, and a snapshotId. Pass nextCursor as cursor for the next page. Next: get_article_sync_snapshot to see one version.
 
@@ -345,6 +346,7 @@ List the CMS sync history of one article, newest first: each push, import, confl
 | `--cursor` | string |  | nextCursor from the previous page |
 | `--limit` | integer |  | Checkpoints per page, 20 by default |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
+| `--all` | boolean |  | Follow every page |
 
 #### `aranx articles sync-history-restore`
 
@@ -1656,6 +1658,7 @@ aranx publishing webhook-deliveries [flags]
 
 - API: `GET /v1/websites/{websiteId}/publishing/webhook/deliveries`
 - Access: read
+- Pages: page (`--page`, `--all`)
 
 List the webhook deliveries of an API connection, newest first, 10 per page, with the event, article, response code, duration, and error. Pass page for older ones. Next: list_webhook_delivery_attempts for the retries of one, or resend_webhook_delivery.
 
@@ -1663,6 +1666,7 @@ List the webhook deliveries of an API connection, newest first, 10 per page, wit
 | --- | --- | --- | --- |
 | `--page` | integer |  | Default: 1. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
+| `--all` | boolean |  | Follow every page |
 
 #### `aranx publishing webhook-deliveries-resend`
 

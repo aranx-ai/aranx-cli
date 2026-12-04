@@ -1,3 +1,9 @@
+import {
+  type CursorPagination,
+  DEFAULT_CURSOR_PAGINATION,
+  type PagePagination,
+  type Pagination,
+} from '../types.ts';
 import { USER_AGENT } from '../version.ts';
 import { type Context, debugLog } from './context.ts';
 import { ApiError, AuthError, CliError, type Problem } from './errors.ts';
@@ -231,35 +237,89 @@ export class ApiClient {
     }
   }
 
-  /** Follows nextCursor until hasMore is false. Yields each page. */
+  /** Follows every page the way `pagination` describes. Yields the items of each page. */
   async *pages<T = unknown>(
     options: RequestOptions,
-  ): AsyncGenerator<{ data: T[]; nextCursor: string | null; hasMore: boolean; raw: unknown }> {
-    let cursor = options.query?.cursor as string | undefined;
+    pagination: Pagination = DEFAULT_CURSOR_PAGINATION,
+  ): AsyncGenerator<{ items: T[]; raw: unknown }> {
+    if (pagination.style === 'page') {
+      yield* this.numberedPages<T>(options, pagination);
+      return;
+    }
+    let cursor = options.query?.[pagination.cursorParam];
     const seen = new Set<string>();
     for (;;) {
-      const response = await this.request<{
-        data?: T[];
-        nextCursor?: string | null;
-        hasMore?: boolean;
-      }>({
+      const response = await this.request<Record<string, unknown> | null>({
         ...options,
-        query: { ...options.query, cursor },
+        query: { ...options.query, [pagination.cursorParam]: cursor },
       });
       const body = response.data ?? {};
-      const page = {
-        data: Array.isArray(body.data) ? body.data : [],
-        nextCursor: body.nextCursor ?? null,
-        hasMore: body.hasMore === true,
-        raw: body,
-      };
-      yield page;
-      if (!page.hasMore || !page.nextCursor) return;
-      if (seen.has(page.nextCursor)) {
+      yield { items: itemsOf<T>(body, pagination.itemsField), raw: body };
+      const next = nextCursorOf(body, pagination);
+      if (next === undefined) return;
+      if (seen.has(next)) {
         throw new CliError('The API returned the same cursor twice. Stopping to avoid a loop.');
       }
-      seen.add(page.nextCursor);
-      cursor = page.nextCursor;
+      seen.add(next);
+      cursor = next;
     }
   }
+
+  private async *numberedPages<T>(
+    options: RequestOptions,
+    pagination: PagePagination,
+  ): AsyncGenerator<{ items: T[]; raw: unknown }> {
+    const first = Number(options.query?.[pagination.pageParam] ?? 1);
+    let page = Number.isInteger(first) && first > 0 ? first : 1;
+    let offset: number | undefined;
+    let read = 0;
+    for (;;) {
+      const response = await this.request<Record<string, unknown> | null>({
+        ...options,
+        query: { ...options.query, [pagination.pageParam]: page },
+      });
+      const body = response.data ?? {};
+      const items = itemsOf<T>(body, pagination.itemsField);
+      yield { items, raw: body };
+      if (items.length === 0) return;
+      if (offset === undefined) {
+        const size = pagination.pageSizeField ? body[pagination.pageSizeField] : undefined;
+        offset = (page - 1) * (typeof size === 'number' && size > 0 ? size : items.length);
+      }
+      read += items.length;
+      const total = body[pagination.totalField];
+      if (typeof total !== 'number' || offset + read >= total) return;
+      page++;
+    }
+  }
+}
+
+function itemsOf<T>(body: Record<string, unknown>, field: string): T[] {
+  const items = body[field];
+  return Array.isArray(items) ? (items as T[]) : [];
+}
+
+/** The cursor of the next page, or undefined on the last page. */
+export function nextCursorOf(
+  body: Record<string, unknown>,
+  pagination: CursorPagination,
+): string | undefined {
+  const next = body[pagination.nextCursorField];
+  if (typeof next !== 'string' || next === '') return undefined;
+  if (pagination.hasMoreField && body[pagination.hasMoreField] !== true) return undefined;
+  return next;
+}
+
+/** The number of the next page, or undefined on the last page. */
+export function nextPageOf(
+  body: Record<string, unknown>,
+  pagination: PagePagination,
+): number | undefined {
+  const page = pagination.pageField ? body[pagination.pageField] : undefined;
+  const size = pagination.pageSizeField ? body[pagination.pageSizeField] : undefined;
+  const total = body[pagination.totalField];
+  if (typeof page !== 'number' || typeof size !== 'number' || typeof total !== 'number') {
+    return undefined;
+  }
+  return page * size < total ? page + 1 : undefined;
 }

@@ -94,7 +94,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Call this first. Returns who you act as, whether this key is read-only or limited to some websites (credential), and every website you can reach with its websiteId, your role, and permissions.write. Use a websiteId from here in every other tool. Next: get_website for the platform and schedule of one website.",
     "access": "read",
     "websiteScoped": false,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -112,7 +111,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List a website's articles, most recently changed first: id, title, slug, status, live url, keyword, publishedAt, updatedAt, and warningCount. Pass websiteId. Narrow with status (for example ['PUBLISHED']), q (title words), or updatedSince (ISO date). Pages of 25 by default: pass nextCursor as cursor for more. Next: get_article with an id to read the body.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -171,6 +169,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_articles"
   },
   {
@@ -183,7 +189,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Read one article to review or edit it. Pass websiteId, articleId, and format: markdown (default), html, or json. Returns the title, slug, meta fields, status, url, categories, images, content, cms.pendingPush, keywordId, warnings (required links generation could not place), and etag. Keep an image url in the body to keep that image. Next: update_article with the same format and this etag as ifMatch.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -234,7 +239,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Edit an article. Read it with get_article first and send only the fields to change: title, metaTitle, metaDescription, slug (unique in the website), or content (the whole body) with contentFormat markdown or html. Pass the etag as ifMatch: a stale etag fails with 412. Keep image urls to keep images. Returns the article with a new etag. On an API connection with webhooks on, the save sends article.updated, which the receiver can apply at once. When the answer has cms.pendingPush true, call repush_article. An article with no CMS post yet goes live with publish_article. Undo: send the old values.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -374,7 +378,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass websiteId and articleId. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use unpublish_article.",
     "access": "danger",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -403,7 +406,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Read the version of an article on its CMS: title, plain text, and hSeen, the hash use_aranx_version needs. For a post that is not live it is the draft, and live is false. Use it when check_cms_sync returns state choose, to compare both sides before you pick one.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -432,7 +434,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Make an article a draft, in Aranx and on the connected CMS. Pass websiteId and articleId. A published post leaves the live site. Undo: publish_article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -472,7 +473,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Push one article to the connected WordPress, Shopify, Webflow, or Wix site, as a published post or a draft. Pass websiteId, articleId, and status. The post goes live on the customer's site. Undo: unpublish_article (keeps it as a draft) or delete_article. Next: get_publish_status for the live URL.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -532,7 +532,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the publish state of one article: Aranx status, CMS post ID and URL, last push, CMS sync state (localDirty: Aranx edits not on the CMS yet; syncHold: write_unresolved, local_conflict, or not_live), and the last publish error. Use it after publish_article or repush_article to confirm the result.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -561,7 +560,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Send the Aranx version of an article to its connected CMS when cms.pendingPush is true, for example after update_article. Pass websiteId and articleId. Works for a published article, and for a draft or scheduled one when draft sync is on. On a synced CMS the push stops with a conflict when the CMS holds edits Aranx has not imported, instead of overwriting them. It replaces the post on the live site and cannot be undone from Aranx. Returns message and partial.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -601,7 +599,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Move a scheduled article to another future date and time, on Aranx and on the connected CMS. Pass websiteId, articleId, and scheduledDate (ISO). Undo: reschedule it again or unschedule_article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -661,7 +658,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Restore a trashed article as a draft. Pass websiteId and articleId of an article with status TRASH. Next: publish_article or schedule_article to put it live again. Undo: delete_article, which cannot be undone.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -701,7 +697,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Schedule a local or draft article to publish on the connected CMS at a future date and time. Pass websiteId, articleId, and scheduledDate (ISO). The CMS publishes it then. Undo: unschedule_article, or reschedule_article to change the time.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -761,7 +756,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Score the SEO of one article: overall score, a breakdown by area, critical issues, recommendations, and keyword occurrences. Pass websiteId and articleId. Use it after an edit to check the result. Next: update_article to fix the issues it names.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -790,7 +784,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Read the article from the CMS again after a fix. state is synced when Aranx imported it, paused when Aranx still cannot read part of it, or choose when the article also has Aranx edits: then call keep_cms_version or use_aranx_version (both sides changed), or repush_article (only Aranx changed). Pass websiteId and articleId. Undo an import with restore_article_sync_version.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -830,7 +823,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the CMS sync history of one article, newest first: each push, import, conflict, resolution, pause, and failed write, with its direction, who caused it, the changed fields, the words added and removed, and a snapshotId. Pass nextCursor as cursor for the next page. Next: get_article_sync_snapshot to see one version.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -864,6 +856,13 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "itemsField": "entries"
+    },
     "mcpTool": "list_article_sync_history"
   },
   {
@@ -876,7 +875,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Put back the version stored at a CMS sync checkpoint (title, body, slug, description, meta fields) and push it to the CMS. Pass websiteId, articleId, snapshotId, and current.base from get_article_sync_snapshot; it fails with 409 when the article changed since. pushed is false when the push could not run; the article then keeps the version as an edit not on the CMS yet. Undo: restore the checkpoint of the version before.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId",
       "snapshotId"
@@ -961,7 +959,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Resolve a sync conflict for the CMS: drop the Aranx edits of the article that are not on the CMS yet, and import the live CMS version. Pass websiteId and articleId. The dropped edits stay in list_article_sync_history, so restore_article_sync_version can bring them back.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1001,7 +998,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Clear the notice that the CMS saved a change while Aranx was writing the article. Call it after the person checked the post on the CMS. Pass websiteId and articleId. Changes no content.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1041,7 +1037,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Check whether an article's CMS sync is paused and why. Pass websiteId and articleId. paused is true when Aranx could not import an edit made on the CMS; reason then names the cause (script, heading-in-paragraph, or unknown), the editor block, and the start of its content, and editUrl opens the post in the CMS. After the person fixes the post, call check_cms_sync.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1070,7 +1065,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the article version stored at one CMS sync checkpoint, next to the article now. Pass websiteId, articleId, and a snapshotId from list_article_sync_history. data is the stored version (title, content, slug, description, meta fields, categories). current.data is the article now, and current.base is what restore_article_sync_version needs to put the stored version back.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId",
       "snapshotId"
@@ -1108,7 +1102,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Resolve a sync conflict for Aranx: overwrite the CMS version with the Aranx version. Pass websiteId, articleId, and hSeen, the hash get_cms_version returned. A draft stays unpublished. When the CMS changed since, nothing is written and liveChanged is true. Undo: restore_article_sync_version with the checkpoint of the CMS version.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1167,7 +1160,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Unpublish a published article on the connected CMS and keep it as a draft in Aranx. Pass websiteId and articleId. The post leaves the live site at once. Undo: publish_article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1207,7 +1199,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Cancel the schedule of an article and turn it back into a draft, on Aranx and on the connected CMS. Pass websiteId and articleId. Undo: schedule_article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1247,7 +1238,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Set the CMS categories of one article. Pass websiteId, articleId, and 1 to 3 categories {id, name, slug} from list_categories; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with repush_article if the article is live.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1322,7 +1312,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Send an article.published webhook that asks the receiver of an API connection (a custom site) to publish the article or save it as a draft. Pass websiteId, articleId, and requestedStatus. The receiver decides what it does; Aranx cannot undo it. Next: list_webhook_deliveries to see the result.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "articleId"
     ],
@@ -1382,7 +1371,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the business memory of one website: brand basics, positioning, products, customers, competitors, and the fields a person edited. memory is null until the first research run writes it. Generation uses it for every article. Next: update_business_memory to correct a field.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1400,7 +1388,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Overwrite business memory fields with your own values: positioning, ideal customer, pain points, product overview, features, pricing, audience, selling points, similar brands, and topics to avoid. Fields you omit keep their value, and later research runs keep yours. Fails with 409 while a research run locks edits. Undo: reset_business_memory_field returns a field to the researched value.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1554,7 +1541,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Undo: remove_customer_profile.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1703,7 +1689,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Check whether a research run locks the business memory edits of a website now. lockedBy names the run kind (INITIAL_ONBOARDING, ADMIN_SCOPED, or REFRESH), or is null when edits are open. Edits fail with 409 while it is set. Poll get_research_status until the run ends.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1721,7 +1706,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the history of business memory fields: what research found, when it last filled each field, and every change a person made since, newest first, with the value before and after. Pass websiteId and the fields to read.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [
       {
@@ -1761,7 +1745,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Keep your values for business memory fields and drop the different values the last research run found for them. Pass websiteId and the fields. The dropped research values stay in get_business_memory_history.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1850,7 +1833,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Remove one ideal customer profile. Pass profileId and expectedRevision from get_business_memory. It is archived, so keywords keep their audience link. A website keeps at least one profile. It cannot be restored through the API; add_customer_profile creates a new one.",
     "access": "danger",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "profileId"
     ],
@@ -1887,7 +1869,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. When a step failed, call retry_research.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1905,7 +1886,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Restart the failed research run of a website from the step that failed. Pass websiteId. The run calls paid research providers, takes minutes, and cannot be undone. Fields a person edited keep their values. Next: poll get_research_status.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -1934,7 +1914,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Drop your value for one business memory field, so it shows the value research found again. Pass websiteId and the field. Your value is lost, but get_business_memory_history keeps it.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "field"
     ],
@@ -2000,7 +1979,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Update the brand basics of a website: name, business category, content language, target country, and blog URL. Omitted fields stay as they are. They steer every new article and keyword. Undo: send the old values.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2131,7 +2109,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Replace the fields of one ideal customer profile. Pass websiteId, profileId and expectedRevision from get_business_memory, and every field; regions are kept when omitted. Undo: send the old values.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "profileId"
     ],
@@ -2305,7 +2282,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Check a website before you work with products. Returns isShopify (the website publishes to Shopify), connected (Aranx can read its products), productCount (active products), collectionCount, and lastSyncedAt. When connected is false, list_products and steering.products of a keyword are refused. Next: list_products or list_collections.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2323,7 +2299,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the blog categories of a website's CMS and whether Aranx can edit them (isEditable: true only for API connections). connection says none or inactive when the blog is not connected. Use the ids in set_article_categories.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2341,7 +2316,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Create a blog category on a website connected through the Aranx API (a custom site). Pass websiteId, name, and optionally slug and parent. Other CMS types manage categories in their own admin. Returns the category. Undo: rename it with update_category; categories cannot be deleted here.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2411,7 +2385,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass websiteId, categoryId from list_categories, and the fields to change. Undo: send the old values.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "categoryId"
     ],
@@ -2487,7 +2460,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List collections of a website's Shopify store. Each has id, title, handle, productsCount, and imageUrl. Use an id as collectionId in list_products, or in steering.products {mode: \"collection\", collectionId} of create_keyword or update_keyword to feature the best matching products of that collection. Pages of up to 100: pass nextCursor as cursor, or narrow with q. Fails with 409 not_shopify or catalog_not_connected without a readable catalog.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -2528,6 +2500,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_collections"
   },
   {
@@ -2540,7 +2520,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the competitors of a website with their research summary. Empty until the first research run writes the business memory. Next: get_competitor for the content research of one.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2558,7 +2537,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get one competitor with its content research: analyzed articles, ranked keywords, and the strategies its content supports. Pass websiteId and competitorId from list_competitors. Use its keywords as ideas, or list_keyword_ideas for all competitors.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -2587,7 +2565,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Add a competitor to the business memory of a website. Pass websiteId, url, and optionally name and description. The next research run collects its content and rankings. Undo: remove_competitor.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -2741,7 +2718,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Update one competitor: pass url, and name or description to change. Changing its url drops the rankings stored for the old address; the next research run collects new ones. Undo: send the old values.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -2906,7 +2882,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Delete one competitor and its research. A website keeps at least 5 competitors. This cannot be undone; add_competitor adds it back without the old research.",
     "access": "danger",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -2943,7 +2918,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the history of the research fields of one competitor: when research filled them, what it found, and every correction a person made since, newest first. Pass websiteId, competitorId, and fields.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [
       {
@@ -2989,7 +2963,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Keep your values for research fields of a competitor and drop the different values the last research run found for them. The dropped values stay in get_competitor_research_history.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -3085,7 +3058,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Drop your values for research fields of a competitor, so they show what research found again. Pass websiteId, competitorId, and fields. Your values stay in get_competitor_research_history.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -3214,7 +3186,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Correct the product research of one competitor: overview, how they stand out, pricing, audience, features, strengths, weaknesses, use cases, and user pain points. Fields you omit keep their value, and later research runs keep yours. Undo: restore_competitor_research.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "competitorId"
     ],
@@ -3340,7 +3311,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the image settings that generated articles use on one website: image style, whether people may appear, infographics, cover and in-article aspect ratios, and photo resolution. Pass websiteId. Defaults fill any field the website never saved.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3358,7 +3328,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the structure rules that generated articles follow on one website: meta title length and affix, summary, FAQ, table of contents, citation links, and whether competitors are left out. Pass websiteId. Defaults fill any field the website never saved.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3376,7 +3345,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the writing voice of one website: a preset or a personalized profile (author, reader, formality, warmth, humor, and more), the revision, and the content language. Pass websiteId. settings is null when no voice is saved. Change it in the app.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3394,7 +3362,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the overview of one website: the latest articles, the next scheduled keywords, the article count, the CMS connection state, and the publication time slots. Pass websiteId. Use it for a quick status report. Next: list_articles or list_keywords for the full lists.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3412,7 +3379,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the article formats of one website: each format's level (OFTEN, SOMETIMES, OFF), its share of new articles in percent, its next planned keyword, and its published count. category and revision are what set_format_level needs. status is pending or failed until website setup picks the business category. The format keys are the formatKey values of create_keyword.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3430,7 +3396,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Set how often new articles use one format: OFTEN, SOMETIMES, or OFF. Pass the category and revision from get_format_mix; a stale revision fails with 409. Shares follow from the levels (OFTEN counts 3, SOMETIMES 1). OFF affects only new keywords; planned keywords keep their format. Every format OFF pauses keyword generation. Undo: set the old level.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "formatKey"
     ],
@@ -3520,7 +3485,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List stored article ideas for free: keywords the website competitors rank for, that the plan does not hold yet, best opportunity first (search volume discounted by difficulty). Each has searchVolume, difficulty, intent, the competitors that rank, and alreadyCovered when an article already targets it. Filter with intent, maxDifficulty, and q. Pages of 25: pass nextCursor as cursor. Next: create_keyword.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -3574,6 +3538,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_keyword_ideas"
   },
   {
@@ -3586,7 +3558,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Find article ideas with live Google data (paid: at most 50 searches per website per day; needs write access; takes a few seconds). Pass seed (a topic) for phrases around it, or no seed for searches related to the website domain. Each idea has searchVolume, difficulty (0 to 100), intent, and cpc, and flags: alreadyPlanned (with keywordId) and alreadyCovered (an article already targets it). Try the free list_keyword_ideas first. It changes no plan, but a search cannot be undone and counts toward the daily limit. Next: create_keyword with a good idea.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3667,7 +3638,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the website's content plan: one keyword per planned article, soonest publication first, then keywords without a date. Each has its status (planned, generating, generated, failed), publication day, articleId once written, and a steering summary. Filter with status, from and to (YYYY-MM-DD), and q (text). Pages of 25: pass nextCursor as cursor for more. Next: get_keyword for the full steering.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -3729,6 +3699,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_keywords"
   },
   {
@@ -3741,7 +3719,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get one planned keyword: its publication day and slot, status, articleId once written, search volume, difficulty, and intent when known, and its full steering (instructions, links with kind and anchor, featured products with their titles). Read it before update_keyword to see what is saved, and send its etag as ifMatch with steering.links.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "keywordId"
     ],
@@ -3770,7 +3747,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Plan one article: pass keyword (the search phrase), optionally scheduledDate (YYYY-MM-DD; omit for the next free slot), formatKey, and steering {instructions, links [{url, kind, anchor}], products}. Run it with dryRun true first to see the day, slot, and warnings without writing. A keyword already in the plan fails with 409 keyword_exists and existingId: use update_keyword instead. Undo: delete_keyword before generation starts.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -3993,7 +3969,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Change a planned keyword: scheduledDate (YYYY-MM-DD, null takes it off the plan), steering.instructions, steering.links, and steering.products (null clears; Shopify only). Send only what changes. steering.links replaces every link: read get_keyword, send the full list and its etag as ifMatch; on 412 read again and reapply. Aranx reads the page title of each new link. Fails with 409 generation_started once the article is being written. Undo: send the old values again.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "keywordId"
     ],
@@ -4194,7 +4169,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Remove a planned keyword and its steering from the plan. Pass websiteId and keywordId. This cannot be undone; plan it again with create_keyword. Fails with 409 generation_started once the article is being written or done. Keyword research fills the free slot later, so delete an off-topic AI keyword to get a new one.",
     "access": "danger",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "keywordId"
     ],
@@ -4223,7 +4197,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Replace the search phrase of a planned keyword. Pass websiteId, keywordId, keyword, and optionally formatKey. The keyword becomes yours (source USER). It loses its search volume and difficulty, and a new phrase loses the research, intent, and format of the old one. They cannot be restored, so this cannot be undone. Fails with 409 keyword_exists when the phrase is already planned, and 409 generation_started once the article is being written.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "keywordId"
     ],
@@ -4295,7 +4268,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List who can reach one website: the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. Pass websiteId. Read-only; members are managed in the app.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4313,7 +4285,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the organization you are an admin of: name, admin count, and its subscription summary (trial, active, past due). Use it for billing questions. Fails with 403 organization_admin_required when you are not an admin of an organization.",
     "access": "read",
     "websiteScoped": false,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4331,7 +4302,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the admins of your organization and the pending admin invites. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.",
     "access": "read",
     "websiteScoped": false,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4349,7 +4319,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it before costly work to check that a website is paid or in trial. Fails with 403 when you are not an admin of an organization.",
     "access": "read",
     "websiteScoped": false,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4367,7 +4336,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List products of a website's Shopify store to pick the products an article features. Filter with q (title, handle, vendor, product type, or exact SKU) and collectionId. Each product has id, title, url, price range as decimal text, currency, featuredImageUrl, and status. Only ACTIVE products are listed by default, and only they can be featured. Pages of up to 100: pass nextCursor as cursor. Next: create_keyword or update_keyword with steering.products {mode: \"products\", productIds} (up to 6).",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -4432,6 +4400,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_products"
   },
   {
@@ -4444,7 +4420,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Read one product before you feature it: description (plain text), tags, photos, the first 50 variants (title, SKU, price, availableForSale) with variantCount, and the collections it belongs to. Use the id from list_products. Fails with 404 when the product is not in this website's catalog, and 409 not_shopify or catalog_not_connected when the website has no readable catalog.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "productId"
     ],
@@ -4473,7 +4448,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the CMS connection of a website (platform, status, last error, publishing method, custom header names, default author) and the local articles waiting to publish. For Shopify, shopifyCatalogAccess says whether Aranx can read products; when canConnectShopifyCatalog is true, give the person shopifyCatalogConnectUrl to approve product access in a browser. An agent cannot start that flow. Never returns keys or tokens.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4491,7 +4465,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Check that Aranx can reach the CMS of a website now, and save the result on the connection. Pass websiteId. Use it when a publish fails. Returns whether the connection works and the error. Changes no content.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4520,7 +4493,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the IndexNow setup of a website connected through the Aranx API (a custom site). Pass websiteId. Returns indexNow with key, keyFile (the file each host serves at its root), and hosts with their status (not_set_up, verified, or failing), last checks, and lastError. indexNow is null when IndexNow is off or the website has no active API connection. Use it when IndexNow pings fail or to tell a developer which key file to host.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4538,7 +4510,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Publish every local article that was written before the CMS was connected. Needs the PUBLISH method (set_publishing_method). Returns the published, failed, and blocked counts. Each post goes live on the customer's site; undo one by one with unpublish_article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4567,7 +4538,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Set how new articles reach the CMS: PUBLISH publishes at once, DRAFT saves a draft, MANUAL waits for a person. Pass websiteId and publishingMethod. Applies to articles written after the change. Undo: set the old method.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4622,7 +4592,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the webhook of an API connection (a custom site): the URL, whether it is on, whether a signing secret exists, and the delivery counts. Never returns the secret. Next: list_webhook_deliveries when deliveries fail.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4640,7 +4609,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List every attempt of one webhook delivery, oldest first: the first request and each automatic retry, with status, response code, duration, and error. Pass websiteId and deliveryLogId from list_webhook_deliveries. A manual resend is a new delivery and is not listed.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "deliveryLogId"
     ],
@@ -4669,7 +4637,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the webhook deliveries of an API connection, newest first, 10 per page, with the event, article, response code, duration, and error. Pass page for older ones. Next: list_webhook_delivery_attempts for the retries of one, or resend_webhook_delivery.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [
       {
@@ -4684,6 +4651,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "page",
+      "pageParam": "page",
+      "pageField": "page",
+      "pageSizeField": "pageSize",
+      "totalField": "total",
+      "itemsField": "logs"
+    },
     "mcpTool": "list_webhook_deliveries"
   },
   {
@@ -4696,7 +4671,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Send a logged webhook delivery again, with the current article data, and return the new delivery result. Pass websiteId and deliveryLogId from list_webhook_deliveries. The receiver acts on it again; Aranx cannot undo that.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [
       "deliveryLogId"
     ],
@@ -4735,7 +4709,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Send a signed test event to the webhook URL of an API connection and return the delivery result (status, response code, error). Pass websiteId. Use it to check a receiver. The test event changes no article.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4764,7 +4737,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the publication schedule: publicationDays (ISO weekdays, 1 is Monday), local time slots and timezone, whether publishing is paused, and nextFreeSlots (the days a new keyword can take). Read it before create_keyword to pick a scheduledDate.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [
       {
@@ -4792,7 +4764,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Change the schedule: publicationDays (ISO weekdays, 1 is Monday) replaces the days that get articles, and paused true or false pauses or resumes publishing. Send only what changes. Planned keywords on days you turn off move to free slots; moved counts them. Returns the schedule as get_schedule does. Undo: send the old values; moved keywords keep their new days.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4853,7 +4824,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the AI visibility of a website: the traffic sources (platform, traffic key preview, Cloudflare), the last 30 days of AI bot visits, AI app referrals, and pages, and canEdit (false for viewers, who cannot change the sources). For a trend over a range, use get_visibility.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4871,7 +4841,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends and trial while a trial waits to convert. Filter with state (live or lost). Pages of 25: pass nextCursor as cursor. Fails with 409 backlinks_off when the website does not track backlinks.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -4909,6 +4878,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "get_backlinks_report"
   },
   {
@@ -4921,7 +4898,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the Bing Webmaster Tools state of a website: not connected, reconnect, site missing, unverified (with the verification values), or ready with its sitemaps, URL quota, and submitted article URLs. Connect Bing in the app when it is not connected.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4939,7 +4915,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the Search Console state of a website and, once a property is picked, its performance report from Google: clicks, impressions, CTR, and position over time, top queries, and top pages. Connect Search Console in the app when it is not connected.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -4957,7 +4932,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get the visibility of a website over range (preset days, or from and to days): Google Search clicks and impressions, Bing status, and per AI app the visitors it sent and the pages it read, each with the range before. A null metric means its source did not track those days; partial marks a window tracked only in part. keywords holds monthly Google position buckets (1-3, 4-10, 11-50) for 12 months. canEdit is false for viewers.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [
       {
@@ -4983,7 +4957,6 @@ export const commands: readonly CommandDef[] = [
     "description": "List the websites this key can read, with your role and whether you may write on each. Use it to find a websiteId; every website tool needs one. Pages of 25 by default: pass nextCursor as cursor for more. Next: get_website.",
     "access": "read",
     "websiteScoped": false,
-    "pagination": "cursor",
     "positionals": [],
     "params": [
       {
@@ -5007,6 +4980,14 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
     "mcpTool": "list_websites"
   },
   {
@@ -5019,7 +5000,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Get one website by websiteId: your role and permissions, its CMS (platform.cmsType) and whether it is connected, the Shopify catalog status and product count for a Shopify store, and the publication schedule. Read it before you plan or edit content, to know what the website supports and whether you may write. Next: list_keywords or list_articles.",
     "access": "read",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,
@@ -5037,7 +5017,6 @@ export const commands: readonly CommandDef[] = [
     "description": "Rename a website. Pass websiteId and name. Article and keyword generation use the name as the brand name, and the app and emails show it. Names need not be unique. Fails with 409 context_run_active while Aranx sets up or refreshes Business Memory. Returns the saved name, trimmed. Undo: rename it again.",
     "access": "write",
     "websiteScoped": true,
-    "pagination": "none",
     "positionals": [],
     "params": [],
     "ifMatch": false,

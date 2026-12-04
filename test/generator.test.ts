@@ -152,7 +152,7 @@ describe('$ref resolution', () => {
     expect(list).toMatchObject({
       group: 'keywords',
       action: 'list',
-      pagination: 'cursor',
+      pagination: { style: 'cursor', itemsField: 'data' },
       websiteScoped: true,
     });
     expect(list.params.map((param) => param.flag)).toEqual(['limit', 'cursor', 'status']);
@@ -179,7 +179,7 @@ describe('$ref resolution', () => {
     );
     expect(JSON.stringify(create.body!.schema)).not.toContain('$ref');
 
-    expect(find(commands, 'articlesList').pagination).toBe('cursor');
+    expect(find(commands, 'articlesList').pagination?.style).toBe('cursor');
     expect(find(commands, 'articleImagesList').action).toBe('images');
     expect(find(commands, 'articleImagesCreate').action).toBe('create-images');
     expect(find(commands, 'articleImagesCreate').positionals).toEqual(['articleId']);
@@ -197,6 +197,7 @@ describe('$ref resolution', () => {
       'business-memory',
       'keywords',
       'organization',
+      'publishing',
     ]);
   });
 
@@ -212,18 +213,84 @@ describe('$ref resolution', () => {
 });
 
 describe('pagination detection', () => {
-  it('reads x-pagination, or a cursor parameter with the page envelope', () => {
+  const CURSOR = {
+    style: 'cursor',
+    cursorParam: 'cursor',
+    limitParam: 'limit',
+    nextCursorField: 'nextCursor',
+    hasMoreField: 'hasMore',
+    itemsField: 'data',
+  };
+
+  it('reads the object form of x-pagination', () => {
     const { commands } = buildCommands(filterSpec(upcoming));
-    expect(find(commands, 'keywordsList').pagination).toBe('cursor');
-    expect(find(commands, 'articlesList').pagination).toBe('cursor');
-    expect(find(commands, 'articleImagesList').pagination).toBe('none');
+    expect(find(commands, 'keywordsList').pagination).toEqual(CURSOR);
   });
 
-  it('detects cursor pagination in the current spec without x-pagination', () => {
+  it('reads a cursor object without hasMoreField and with another items field', () => {
+    const { commands } = buildCommands(filterSpec(upcoming));
+    const history = find(commands, 'articleSyncHistoryList');
+    expect(history.pagination).toEqual({
+      style: 'cursor',
+      cursorParam: 'cursor',
+      limitParam: 'limit',
+      nextCursorField: 'nextCursor',
+      itemsField: 'entries',
+    });
+    expect(history.action).toBe('sync-history');
+  });
+
+  it('reads the page style', () => {
+    const { commands } = buildCommands(filterSpec(upcoming));
+    expect(find(commands, 'webhookDeliveriesList').pagination).toEqual({
+      style: 'page',
+      pageParam: 'page',
+      pageField: 'page',
+      pageSizeField: 'pageSize',
+      totalField: 'total',
+      itemsField: 'logs',
+    });
+  });
+
+  it('falls back to the string form and to the page envelope', () => {
+    const spec = structuredClone(upcoming);
+    const get = ((spec.paths as JsonObject)['/v1/websites/{websiteId}/keywords'] as JsonObject)
+      .get as JsonObject;
+    get['x-pagination'] = 'cursor';
+    const { commands } = buildCommands(filterSpec(spec));
+    expect(find(commands, 'keywordsList').pagination).toEqual(CURSOR);
+    expect(find(commands, 'articlesList').pagination).toEqual(CURSOR);
+    expect(find(commands, 'articleImagesList').pagination).toBeUndefined();
+  });
+
+  it('refuses an x-pagination object the CLI cannot follow', () => {
+    const withPagination = (value: JsonObject) => {
+      const spec = structuredClone(upcoming);
+      const get = ((spec.paths as JsonObject)['/v1/websites/{websiteId}/keywords'] as JsonObject)
+        .get as JsonObject;
+      get['x-pagination'] = value;
+      return () => buildCommands(filterSpec(spec));
+    };
+    expect(withPagination({ style: 'offset' })).toThrow(/"offset" is not "cursor" or "page"/);
+    expect(withPagination({ style: 'cursor', itemsField: 'data' })).toThrow(
+      /keywordsList: x-pagination.nextCursorField is missing/,
+    );
+    expect(
+      withPagination({ style: 'page', pageParam: 'p', totalField: 'total', itemsField: 'x' }),
+    ).toThrow(/query parameter "p"/);
+  });
+
+  it('finds every paged list in the current spec', () => {
     const { commands } = buildCommands(current);
-    expect(find(commands, 'keywordsList').pagination).toBe('cursor');
-    expect(find(commands, 'websitesList').pagination).toBe('cursor');
-    expect(find(commands, 'publishingWebhookDeliveriesList').pagination).toBe('none');
+    const paged = commands.filter((command) => command.pagination);
+    expect(paged).toHaveLength(9);
+    expect(find(commands, 'keywordsList').pagination).toEqual(CURSOR);
+    expect(find(commands, 'websitesList').pagination).toEqual(CURSOR);
+    expect(find(commands, 'publishingWebhookDeliveriesList').pagination).toMatchObject({
+      style: 'page',
+      itemsField: 'logs',
+      totalField: 'total',
+    });
   });
 });
 

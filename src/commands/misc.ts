@@ -197,8 +197,8 @@ export async function runApi(ctx: Context, argv: string[]): Promise<number> {
   if (flags.all) {
     const rows: unknown[] = [];
     for await (const page of api.pages(request)) {
-      if (ctx.json) for (const item of page.data) printNdjson(ctx.io.stdout, item);
-      else rows.push(...page.data);
+      if (ctx.json) for (const item of page.items) printNdjson(ctx.io.stdout, item);
+      else rows.push(...page.items);
     }
     if (!ctx.json) printResult(ctx, { data: rows });
     return ExitCode.ok;

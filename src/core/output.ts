@@ -1,4 +1,6 @@
+import { DEFAULT_CURSOR_PAGINATION, type Pagination } from '../types.ts';
 import type { Context, Output } from './context.ts';
+import { nextCursorOf, nextPageOf } from './http.ts';
 
 type Style = (text: string) => string;
 
@@ -199,8 +201,10 @@ export function listOf(
 
 export interface PrintOptions {
   etag?: string | null;
-  /** The command to suggest for the next page. */
-  nextPageHint?: string;
+  /** How the answer pages. Default: the `{ data, nextCursor, hasMore }` envelope. */
+  pagination?: Pagination;
+  /** The flag that picks a page. Default: the cursor or page parameter name. */
+  pageFlag?: string;
 }
 
 /** Prints an API answer: JSON when ctx.json, else a table or a key/value view. */
@@ -220,20 +224,24 @@ export function printResult(ctx: Context, value: unknown, options: PrintOptions 
   if (list) {
     out.write(renderTable(list.rows, c, width));
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      const rest = Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).filter(
-          ([key]) =>
-            key !== list.key && key !== 'data' && key !== 'nextCursor' && key !== 'hasMore',
-        ),
-      );
+      const record = value as Record<string, unknown>;
+      const pagination = options.pagination ?? DEFAULT_CURSOR_PAGINATION;
+      const hidden = new Set([list.key, 'data']);
+      if (pagination.style === 'cursor') {
+        hidden.add(pagination.nextCursorField);
+        if (pagination.hasMoreField) hidden.add(pagination.hasMoreField);
+      }
+      const rest = Object.fromEntries(Object.entries(record).filter(([key]) => !hidden.has(key)));
       if (Object.keys(rest).length > 0) out.write(`\n${renderKeyValue(rest, c)}`);
-      const page = value as { hasMore?: boolean; nextCursor?: string | null };
-      if (page.hasMore && page.nextCursor) {
-        ctx.io.stderr.write(
-          c.dim(
-            `\nMore results. Add --all, or --cursor ${page.nextCursor}${options.nextPageHint ?? ''}\n`,
-          ),
-        );
+      const next =
+        pagination.style === 'cursor'
+          ? nextCursorOf(record, pagination)
+          : nextPageOf(record, pagination);
+      if (next !== undefined) {
+        const flag =
+          options.pageFlag ??
+          (pagination.style === 'cursor' ? pagination.cursorParam : pagination.pageParam);
+        ctx.io.stderr.write(c.dim(`\nMore results. Add --all, or --${flag} ${next}\n`));
       }
     }
     return;

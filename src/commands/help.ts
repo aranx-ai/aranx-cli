@@ -191,7 +191,7 @@ export function commandHelp(command: CommandDef, color: boolean, width = 100): s
   }
   if (command.etag)
     notes.push('The output shows the ETag. Pass it as --if-match to a later change.');
-  if (command.pagination === 'cursor')
+  if (command.pagination)
     notes.push('--all follows every page. With --json it prints one item per line.');
   notes.push(`API: ${command.method} ${command.path}`);
   lines.push(c.bold('Notes'), ...notes.map((note) => wrap(note, width, '  ')), '');

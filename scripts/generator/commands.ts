@@ -1,15 +1,16 @@
 import type { CommandOverride } from '../../src/overrides.ts';
-import type {
-  Access,
-  BodyDef,
-  BodyFieldDef,
-  CommandDef,
-  FlagType,
-  GroupDef,
-  HttpMethod,
-  Pagination,
-  ParamDef,
-  ScalarType,
+import {
+  type Access,
+  type BodyDef,
+  type BodyFieldDef,
+  type CommandDef,
+  DEFAULT_CURSOR_PAGINATION,
+  type FlagType,
+  type GroupDef,
+  type HttpMethod,
+  type Pagination,
+  type ParamDef,
+  type ScalarType,
 } from '../../src/types.ts';
 import { HTTP_METHODS, isResourceOperation } from './filter.ts';
 import { deriveAction, groupFromTag, kebab, scopedSegments } from './naming.ts';
@@ -171,21 +172,93 @@ function propertiesOf(spec: unknown, schema: JsonObject | null): Record<string, 
   return out;
 }
 
-/** Cursor pagination: `x-pagination: cursor`, or a `cursor` query parameter and a page envelope. */
+function optionalString(
+  value: JsonObject,
+  key: string,
+  where: string,
+  fallback?: string,
+): string | undefined {
+  const field = value[key];
+  if (field === undefined) return fallback;
+  if (typeof field !== 'string' || field === '') {
+    throw new GenerateError(`${where}: x-pagination.${key} must be a non-empty string.`);
+  }
+  return field;
+}
+
+function requiredString(value: JsonObject, key: string, where: string, fallback?: string): string {
+  const field = optionalString(value, key, where, fallback);
+  if (field === undefined) throw new GenerateError(`${where}: x-pagination.${key} is missing.`);
+  return field;
+}
+
+/** Reads the object form of `x-pagination`. Throws on a shape the CLI cannot follow. */
+export function paginationFromExtension(
+  value: JsonObject,
+  params: JsonObject[],
+  where: string,
+): Pagination {
+  let pagination: Pagination;
+  if (value.style === 'cursor') {
+    const limitParam = optionalString(value, 'limitParam', where);
+    const hasMoreField = optionalString(value, 'hasMoreField', where);
+    pagination = {
+      style: 'cursor',
+      cursorParam: requiredString(value, 'cursorParam', where, 'cursor'),
+      ...(limitParam && { limitParam }),
+      nextCursorField: requiredString(value, 'nextCursorField', where),
+      ...(hasMoreField && { hasMoreField }),
+      itemsField: requiredString(value, 'itemsField', where, 'data'),
+    };
+  } else if (value.style === 'page') {
+    const pageField = optionalString(value, 'pageField', where);
+    const pageSizeField = optionalString(value, 'pageSizeField', where);
+    pagination = {
+      style: 'page',
+      pageParam: requiredString(value, 'pageParam', where, 'page'),
+      ...(pageField && { pageField }),
+      ...(pageSizeField && { pageSizeField }),
+      totalField: requiredString(value, 'totalField', where),
+      itemsField: requiredString(value, 'itemsField', where),
+    };
+  } else {
+    throw new GenerateError(
+      `${where}: x-pagination.style ${JSON.stringify(value.style)} is not "cursor" or "page".`,
+    );
+  }
+  const param = pagination.style === 'cursor' ? pagination.cursorParam : pagination.pageParam;
+  if (!params.some((entry) => entry.in === 'query' && entry.name === param)) {
+    throw new GenerateError(
+      `${where}: x-pagination names the query parameter "${param}", which the operation does not have.`,
+    );
+  }
+  return pagination;
+}
+
+/**
+ * Pagination of an operation, in this order: the object form of `x-pagination`, the string
+ * `x-pagination: cursor`, or a `cursor` query parameter with the `{ data, nextCursor, hasMore }`
+ * envelope. Returns undefined when the operation has no pages.
+ */
 export function detectPagination(
   spec: unknown,
   operation: JsonObject,
   params: JsonObject[],
-): Pagination {
-  if (operation['x-pagination'] === 'cursor') return 'cursor';
-  if (typeof operation['x-pagination'] === 'string') return 'none';
+  where = String(operation.operationId ?? 'operation'),
+): Pagination | undefined {
+  const declared = operation['x-pagination'];
+  if (isObject(declared)) return paginationFromExtension(declared, params, where);
+  if (declared === 'cursor') return { ...DEFAULT_CURSOR_PAGINATION };
+  if (declared !== undefined) return undefined;
   const hasCursor = params.some((param) => param.in === 'query' && param.name === 'cursor');
-  if (!hasCursor) return 'none';
+  if (!hasCursor) return undefined;
   for (const response of successResponses(spec, operation)) {
     const props = propertiesOf(spec, jsonSchemaOf(spec, response));
-    if ('data' in props && 'nextCursor' in props && 'hasMore' in props) return 'cursor';
+    if ('data' in props && 'nextCursor' in props && 'hasMore' in props) {
+      return { ...DEFAULT_CURSOR_PAGINATION };
+    }
   }
-  return 'none';
+  return undefined;
 }
 
 function isArraySchema(schema: JsonObject | undefined): boolean {
@@ -312,7 +385,7 @@ export function buildCommands(
           : 'Other';
 
       const params = mergedParameters(spec, pathItem, operation);
-      const pagination = detectPagination(spec, operation, params);
+      const pagination = detectPagination(spec, operation, params, operationId);
       const { websiteScoped } = scopedSegments(path);
       const group = override.group ?? groupFromTag(tag);
       if (!groupTags.has(group)) groupTags.set(group, tag);
@@ -322,7 +395,7 @@ export function buildCommands(
           method,
           path,
           group: groupFromTag(tag),
-          listLike: pagination === 'cursor' || isListResponse(spec, operation, path),
+          listLike: pagination !== undefined || isListResponse(spec, operation, path),
           siblingMethods,
         });
 
@@ -375,13 +448,13 @@ export function buildCommands(
         description: typeof operation.description === 'string' ? operation.description : '',
         access: operation['x-access'] as Access,
         websiteScoped,
-        pagination,
         positionals,
         params: paramDefs,
         ifMatch,
         idempotencyKey,
         etag: hasEtag(spec, operation),
       };
+      if (pagination) command.pagination = pagination;
       if (typeof operation['x-mcp-tool'] === 'string') command.mcpTool = operation['x-mcp-tool'];
       const body = buildBody(spec, operation, taken);
       if (body) command.body = body;

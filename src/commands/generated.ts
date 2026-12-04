@@ -7,7 +7,7 @@ import { CliError, ExitCode, UsageError } from '../core/errors.ts';
 import type { ApiClient, QueryValue } from '../core/http.ts';
 import { colors, printNdjson, printResult, renderTable } from '../core/output.ts';
 import { checkWriteAccess, resolveWebsite } from '../core/website.ts';
-import type { CommandDef } from '../types.ts';
+import type { CommandDef, Pagination } from '../types.ts';
 import { allFlags } from './flags.ts';
 import { commandHelp } from './help.ts';
 
@@ -131,11 +131,16 @@ function describeTarget(command: CommandDef, positionals: string[], websiteName?
   return `"aranx ${command.group} ${command.action}${id}"${site} cannot be undone`;
 }
 
-async function printAll(ctx: Context, api: ApiClient, request: PreparedRequest): Promise<void> {
+async function printAll(
+  ctx: Context,
+  api: ApiClient,
+  request: PreparedRequest,
+  pagination: Pagination,
+): Promise<void> {
   const rows: Record<string, unknown>[] = [];
-  for await (const page of api.pages<Record<string, unknown>>({ ...request })) {
-    if (ctx.json) for (const item of page.data) printNdjson(ctx.io.stdout, item);
-    else rows.push(...page.data);
+  for await (const page of api.pages<Record<string, unknown>>({ ...request }, pagination)) {
+    if (ctx.json) for (const item of page.items) printNdjson(ctx.io.stdout, item);
+    else rows.push(...page.items);
   }
   if (!ctx.json)
     ctx.io.stdout.write(renderTable(rows, colors(ctx.color), ctx.io.stdout.columns ?? 120));
@@ -164,7 +169,7 @@ export async function runGenerated(
     );
     return ExitCode.ok;
   }
-  if (flags.all && command.pagination !== 'cursor') {
+  if (flags.all && !command.pagination) {
     throw new UsageError(
       `aranx ${command.group} ${command.action} has no pages; --all does not apply.`,
     );
@@ -198,8 +203,8 @@ export async function runGenerated(
     );
   }
 
-  if (flags.all) {
-    await printAll(ctx, api, request);
+  if (flags.all && command.pagination) {
+    await printAll(ctx, api, request, command.pagination);
     return ExitCode.ok;
   }
 
@@ -221,6 +226,18 @@ export async function runGenerated(
     if (!ctx.json) ctx.io.stderr.write('Done.\n');
     return ExitCode.ok;
   }
-  printResult(ctx, response.data, { etag: response.headers.get('etag') });
+  printResult(ctx, response.data, {
+    etag: response.headers.get('etag'),
+    pagination: command.pagination,
+    pageFlag: pageFlag(command),
+  });
   return ExitCode.ok;
+}
+
+/** The flag that picks a page: the cursor or page parameter of the command. */
+function pageFlag(command: CommandDef): string | undefined {
+  const pagination = command.pagination;
+  if (!pagination) return undefined;
+  const name = pagination.style === 'cursor' ? pagination.cursorParam : pagination.pageParam;
+  return command.params.find((param) => param.in === 'query' && param.name === name)?.flag;
 }

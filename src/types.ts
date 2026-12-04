@@ -2,7 +2,38 @@
 
 export type Access = 'read' | 'write' | 'danger';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-export type Pagination = 'cursor' | 'none';
+/** Cursor pages: send `cursorParam`, read `nextCursorField` until it is null. */
+export interface CursorPagination {
+  style: 'cursor';
+  cursorParam: string;
+  limitParam?: string;
+  nextCursorField: string;
+  /** When set, a page with this field false is the last one. */
+  hasMoreField?: string;
+  itemsField: string;
+}
+
+/** Numbered pages: step `pageParam` until the items read reach `totalField`. */
+export interface PagePagination {
+  style: 'page';
+  pageParam: string;
+  pageField?: string;
+  pageSizeField?: string;
+  totalField: string;
+  itemsField: string;
+}
+
+export type Pagination = CursorPagination | PagePagination;
+
+/** The page envelope of the resource API: `{ data, nextCursor, hasMore }`. */
+export const DEFAULT_CURSOR_PAGINATION: CursorPagination = {
+  style: 'cursor',
+  cursorParam: 'cursor',
+  limitParam: 'limit',
+  nextCursorField: 'nextCursor',
+  hasMoreField: 'hasMore',
+  itemsField: 'data',
+};
 
 export type ScalarType = 'string' | 'integer' | 'number' | 'boolean';
 
@@ -56,7 +87,8 @@ export interface CommandDef {
   mcpTool?: string;
   /** The path has {websiteId}; --website fills it. */
   websiteScoped: boolean;
-  pagination: Pagination;
+  /** How --all follows pages. Absent when the operation has no pages. */
+  pagination?: Pagination;
   /** Path parameters other than websiteId, in path order. They are also positional arguments. */
   positionals: readonly string[];
   params: readonly ParamDef[];

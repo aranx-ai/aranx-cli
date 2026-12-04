@@ -352,6 +352,96 @@ describe('--all pagination', () => {
     );
   });
 
+  it('follows nextCursor without hasMore and reads the items field', async () => {
+    const pages: Record<string, unknown> = {
+      '': { entries: [{ id: 'e1' }], nextCursor: 'c2' },
+      c2: { entries: [{ id: 'e2' }, { id: 'e3' }], nextCursor: null },
+    };
+    const fetch = fakeFetch((request) => json(pages[request.url.searchParams.get('cursor') ?? '']));
+    const result = await runCli(
+      ['articles', 'sync-history', 'a1', '--website', WEBSITE_A, '--all'],
+      { fetch, env: KEY },
+    );
+    expect(result.code, result.err).toBe(0);
+    expect(
+      result.out
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line)),
+    ).toEqual([{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }]);
+    expect(fetch.requests.map((request) => request.url.searchParams.get('cursor'))).toEqual([
+      null,
+      'c2',
+    ]);
+  });
+
+  it('steps numbered pages until it has read the total', async () => {
+    const logs = (from: number, count: number) =>
+      Array.from({ length: count }, (_, index) => ({ id: from + index }));
+    const pages: Record<string, unknown> = {
+      '1': { logs: logs(1, 2), total: 5, page: 1, pageSize: 2 },
+      '2': { logs: logs(3, 2), total: 5, page: 2, pageSize: 2 },
+      '3': { logs: logs(5, 1), total: 5, page: 3, pageSize: 2 },
+    };
+    const fetch = fakeFetch((request) => json(pages[request.url.searchParams.get('page') ?? '']));
+    const result = await runCli(
+      ['publishing', 'webhook-deliveries', '--website', WEBSITE_A, '--all'],
+      { fetch, env: KEY },
+    );
+    expect(result.code, result.err).toBe(0);
+    expect(
+      result.out
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line).id),
+    ).toEqual([1, 2, 3, 4, 5]);
+    expect(fetch.requests.map((request) => request.url.searchParams.get('page'))).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
+  });
+
+  it('starts numbered pages at --page and counts the pages before it', async () => {
+    const pages: Record<string, unknown> = {
+      '2': { logs: [{ id: 3 }, { id: 4 }], total: 5, page: 2, pageSize: 2 },
+      '3': { logs: [{ id: 5 }], total: 5, page: 3, pageSize: 2 },
+    };
+    const fetch = fakeFetch((request) => json(pages[request.url.searchParams.get('page') ?? '']));
+    const result = await runCli(
+      ['publishing', 'webhook-deliveries', '--website', WEBSITE_A, '--all', '--page', '2'],
+      { fetch, env: KEY },
+    );
+    expect(result.code, result.err).toBe(0);
+    expect(fetch.requests.map((request) => request.url.searchParams.get('page'))).toEqual([
+      '2',
+      '3',
+    ]);
+  });
+
+  it('stops numbered pages on an empty page', async () => {
+    const fetch = fakeFetch(() => json({ logs: [], total: 9, page: 1, pageSize: 20 }));
+    const result = await runCli(
+      ['publishing', 'webhook-deliveries', '--website', WEBSITE_A, '--all'],
+      { fetch, env: KEY },
+    );
+    expect(result.code, result.err).toBe(0);
+    expect(fetch.requests).toHaveLength(1);
+  });
+
+  it('suggests the next page flag in a terminal', async () => {
+    const fetch = fakeFetch(() =>
+      json({ logs: [{ id: 1, status: 'SUCCESS' }], total: 3, page: 1, pageSize: 1 }),
+    );
+    const result = await runCli(['publishing', 'webhook-deliveries', '--website', WEBSITE_A], {
+      fetch,
+      env: { ...KEY, NO_COLOR: '1' },
+      io: makeIo({ tty: true }),
+    });
+    expect(result.code, result.err).toBe(0);
+    expect(result.err).toContain('Add --all, or --page 2');
+  });
+
   it('refuses --all on a command without pages', async () => {
     const result = await runCli(['keywords', 'get', 'k1', '--all', '--website', WEBSITE_A], {
       env: KEY,
