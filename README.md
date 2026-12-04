@@ -215,7 +215,7 @@ Development needs Node.js 22.18 or later. The built CLI runs on Node.js 20.
 ```sh
 pnpm generate                        # from https://docs.aranx.com/openapi.json
 pnpm generate --spec ../openapi.json # from a file or another URL
-pnpm docs                            # rewrites docs/commands.md
+pnpm run docs                        # rewrites docs/commands.md
 ```
 
 CI checks that the generated files match the committed spec.
@@ -239,7 +239,7 @@ Development dependencies:
 ### How new API routes reach the CLI
 
 1. The API publishes a new operation with `x-access` in `https://docs.aranx.com/openapi.json`.
-2. The `spec-sync` workflow runs every day. It runs `pnpm generate` and `pnpm docs`, and opens a pull request when anything changed.
+2. The `spec-sync` workflow runs every day. It runs `pnpm generate` and `pnpm run docs`, and opens a pull request when anything changed.
 3. Check the new names in `docs/commands.md`. The group comes from the tag ("Website keywords" becomes `keywords`), and the action from the path and method (`list`, `get`, `create`, `update`, `delete`, or a subresource such as `rename`). To rename a command, add an entry to `src/overrides.ts`. When two operations get the same name, the generator stops and names both.
 4. Merge, then release a new version.
 

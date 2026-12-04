@@ -20,7 +20,7 @@ pnpm test
 pnpm build
 ```
 
-- Do not edit `spec/openapi.json`, `src/generated/`, or `docs/commands.md` by hand. Run `pnpm generate` and `pnpm docs`.
+- Do not edit `spec/openapi.json`, `src/generated/`, or `docs/commands.md` by hand. Run `pnpm generate` and `pnpm run docs`.
 - To rename a generated command, add an entry to `src/overrides.ts`.
 - Add a test for each behavior you change.
 - Never commit a key or a token, and never print one in output or in `--debug` logs.
