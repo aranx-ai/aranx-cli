@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Fixed
 
+- `aranx api` refuses POST, PATCH, PUT, and DELETE on a read-only login before the request, with exit code 4, like other write commands.
+- A dry run on a read-only login says that the API needs write access for a dry run too.
+- Help text names CLI commands, flags, and arguments instead of MCP tool names and API parameter names.
+- A 403 `key_read_only` answer gives a CLI step (`aranx login` with read and write, or a personal key with write access). Errors no longer show internal operation names.
+- Table headers split words: `SCHEDULED DATE`, not `SCHEDULEDDATE`.
+- Tables no longer cut every column to 8 characters when the terminal reports no width.
+- `whoami` shows the organization name from `/v1/me`, never an ID in its place.
+- `aranx logout` also removes the profile from `config.json` when the login was all it held.
+- The release workflow publishes a version with a hyphen (such as `0.2.0-beta.1`) with the `beta` dist-tag.
 - `--all` works on every paged list. The generator reads the object form of `x-pagination` (cursor and numbered pages, with their field names), so `articles sync-history` and `publishing webhook-deliveries` now take `--all`.
 
 ## [0.1.0]
