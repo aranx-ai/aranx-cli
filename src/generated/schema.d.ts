@@ -49,7 +49,7 @@ export interface paths {
         };
         /**
          * List admins
-         * @description List the admins of your organization and the pending admin invites. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.
+         * @description List the user IDs of the admins of your organization and the pending admin invites. No email addresses. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.
          */
         get: operations["adminsList"];
         put?: never;
@@ -69,7 +69,7 @@ export interface paths {
         };
         /**
          * Get subscription status
-         * @description Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it before costly work to check that a website is paid or in trial. Fails with 403 when you are not an admin of an organization.
+         * @description Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it to explain why a write failed with subscription_required. It changes nothing; plans are managed in the app. Fails with 403 when you are not an admin of an organization.
          */
         get: operations["billingSubscriptionsList"];
         put?: never;
@@ -160,7 +160,7 @@ export interface paths {
         post?: never;
         /**
          * Delete an article
-         * @description Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass websiteId and articleId. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use unpublish_article.
+         * @description Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass websiteId and articleId. This cannot be undone. cmsErrors lists CMS deletes and article.deleted webhooks that failed. To take a post offline but keep it, use unpublish_article.
          */
         delete: operations["articlesDelete"];
         options?: never;
@@ -182,7 +182,7 @@ export interface paths {
         get?: never;
         /**
          * Set article categories
-         * @description Set the CMS categories of one article. Pass websiteId, articleId, and 1 to 3 categories {id, name, slug} from list_categories; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with repush_article if the article is live.
+         * @description Set the CMS categories of one article. Pass websiteId, articleId, and 1 to 3 categories {id, name, slug} from list_categories; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. On an API connection it sends an article.updated webhook. Other CMS types change when the article is pushed again (repush_article). Undo: set the old categories.
          */
         put: operations["articlesCategoriesUpdate"];
         post?: never;
@@ -647,7 +647,7 @@ export interface paths {
         put?: never;
         /**
          * Add a customer profile
-         * @description Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Undo: remove_customer_profile.
+         * @description Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Returns profileId and revision. Undo: remove_customer_profile with that profileId and expectedRevision.
          */
         post: operations["knowledgeCustomersCreate"];
         delete?: never;
@@ -769,7 +769,7 @@ export interface paths {
         };
         /**
          * Get the research run
-         * @description Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. When a step failed, call retry_research.
+         * @description Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. A failed step stays failed until retry_research (paid) restarts it.
          */
         get: operations["businessMemoryResearch"];
         put?: never;
@@ -835,7 +835,7 @@ export interface paths {
         put?: never;
         /**
          * Create a category
-         * @description Create a blog category on a website connected through the Aranx API (a custom site). Pass websiteId, name, and optionally slug and parent. Other CMS types manage categories in their own admin. Returns the category. Undo: rename it with update_category; categories cannot be deleted here.
+         * @description Create a blog category on a website connected through the Aranx API (a custom site). Pass websiteId, name, and optionally slug and parent. Other CMS types manage categories in their own admin. Sends a category.created webhook to the receiver of the connection. Returns the category. Undo: rename it with update_category; categories cannot be deleted here.
          */
         post: operations["categoriesCreate"];
         delete?: never;
@@ -859,7 +859,7 @@ export interface paths {
         head?: never;
         /**
          * Update a category
-         * @description Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass websiteId, categoryId from list_categories, and the fields to change. Undo: send the old values.
+         * @description Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass websiteId, categoryId from list_categories, and the fields to change. Sends a category.updated webhook to the receiver of the connection. Undo: send the old values.
          */
         patch: operations["categoriesUpdate"];
         trace?: never;
@@ -931,7 +931,7 @@ export interface paths {
         head?: never;
         /**
          * Update a competitor
-         * @description Update one competitor: pass url, and name or description to change. Changing its url drops the rankings stored for the old address; the next research run collects new ones. Undo: send the old values.
+         * @description Update one competitor: pass url, and name or description to change. Changing its url deletes the rankings stored for the old address; the next research run collects rankings for the new one. Undo: send the old values. Deleted rankings cannot be restored.
          */
         patch: operations["knowledgeCompetitorsUpdate"];
         trace?: never;
@@ -1257,7 +1257,7 @@ export interface paths {
         };
         /**
          * List website members
-         * @description List who can reach one website: the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. Pass websiteId. Read-only; members are managed in the app.
+         * @description List who can reach one website: the user IDs of the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. No email addresses. Pass websiteId. Read-only; members are managed in the app.
          */
         get: operations["membersList"];
         put?: never;
@@ -1561,7 +1561,7 @@ export interface paths {
         };
         /**
          * List backlinks
-         * @description List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends and trial while a trial waits to convert. Filter with state (live or lost). Pages of 25: pass nextCursor as cursor. Fails with 409 backlinks_off when the website does not track backlinks.
+         * @description List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends, failed when it failed, and trial while a trial waits to convert. failed: the latest sync failed. Filter with state (live or lost). Pages of 25: pass nextCursor as cursor. Fails with 409 backlinks_off when the website does not track backlinks.
          */
         get: operations["backlinksList"];
         put?: never;
@@ -1849,7 +1849,7 @@ export interface components {
                 createdAt: string;
                 /** @description Who made the change. Null for research and for a deleted user. */
                 editor: {
-                    /** @description Null for a user without an email. */
+                    /** @description Null for a user without an email, and for another user when an API key or an OAuth app calls. */
                     email: string | null;
                     isYou: boolean;
                 } | null;
@@ -1938,7 +1938,7 @@ export interface components {
             researchPendingUpdates?: {
                 [key: string]: components["schemas"]["FieldPendingUpdate"];
             };
-            /** @description Pass it as `expectedRevision` to a competitor write. The write fails with revision_conflict when someone changed it since. */
+            /** @description Pass it as `expectedRevision` to update or remove this competitor, or to correct, restore, or keep its research. That call fails with revision_conflict when someone changed the competitor since. */
             revision?: number;
             targetAudience: string | null;
             url: string;
@@ -2700,17 +2700,14 @@ export interface operations {
                 content: {
                     "application/json": {
                         admins: {
-                            email: string | null;
                             id: string;
-                            /** @description Avatar URL. */
-                            image: string | null;
                             /** Format: date-time */
                             joinedAt: string;
                         }[];
+                        /** @description Your user ID. */
                         currentUserId: string;
                         /** @description Pending admin invites. */
                         invites: {
-                            email: string;
                             /** Format: date-time */
                             expiresAt: string;
                             id: string;
@@ -3380,7 +3377,7 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         articleId: string;
-                        /** @description CMS deletes that failed. The article is gone from Aranx anyway. */
+                        /** @description CMS deletes that failed, and an article.deleted webhook that failed or was not sent. The article is gone from Aranx anyway. */
                         cmsErrors: string[];
                         /** @description What happened, in one sentence. */
                         message: string;
@@ -3630,8 +3627,8 @@ export interface operations {
             content: {
                 "application/json": {
                     categories: {
-                        /** @description CMS category ID, as a string of digits */
-                        id: string;
+                        /** @description CMS category ID: a number, or a string of digits */
+                        id: number | string;
                         name: string;
                         slug: string;
                     }[];
@@ -3788,6 +3785,16 @@ export interface operations {
             };
             /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
             401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is a draft without a trial or subscription (`subscription_required`). */
+            402: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -4807,7 +4814,7 @@ export interface operations {
                         entries: {
                             /** @description Who caused it. Null when unknown. */
                             actor: {
-                                /** @description The user email. Null for a deleted user. */
+                                /** @description The user email. Null for a deleted user, and for another user when an API key or an OAuth app calls. */
                                 email: string | null;
                                 isYou: boolean;
                                 /** @description user, cms, or system. */
@@ -6473,7 +6480,14 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResult"];
+                    "application/json": {
+                        /** @description What happened, in one sentence. */
+                        message: string;
+                        /** @description The ID of the new profile. */
+                        profileId: string;
+                        /** @description The revision of the new profile. Pass it as expectedRevision to update or remove it. */
+                        revision: number;
+                    };
                 };
             };
             /** @description The request is malformed: bad JSON, cursor, or path. */
@@ -7891,6 +7905,16 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The website is not set up for this read. `code` says why, such as `backlinks_off` or `not_shopify`. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
             422: {
                 headers: {
@@ -8017,8 +8041,6 @@ export interface operations {
                 "application/json": {
                     confidence?: number;
                     description?: string | null;
-                    /** @description Revision read with the record. The write fails with revision_conflict when someone changed it since. */
-                    expectedRevision?: number;
                     name?: string | null;
                     /** @description Why it competes with the website. */
                     relationshipReason?: string | null;
@@ -8843,7 +8865,7 @@ export interface operations {
                             createdAt: string;
                             /** @description Who made the change. Null for research and for a deleted user. */
                             editor: {
-                                /** @description Null for a user without an email. */
+                                /** @description Null for a user without an email, and for another user when an API key or an OAuth app calls. */
                                 email: string | null;
                                 isYou: boolean;
                             } | null;
@@ -10929,21 +10951,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Admins of the organization. They reach every website. */
+                        /** @description The admins of the organization that owns the website. */
                         admins: {
-                            email: string | null;
                             id: string;
-                            /** @description Avatar URL. */
-                            image: string | null;
                         }[];
                         canChangeRoles: boolean;
-                        /** @enum {string} */
+                        /**
+                         * @description Your role on the website.
+                         * @enum {string}
+                         */
                         currentRole: "ADMIN" | "MANAGER" | "VIEWER";
+                        /** @description Your user ID. */
                         currentUserId: string;
-                        /** @description The roles you may invite in the app. */
                         invitableRoles: ("MANAGER" | "VIEWER")[];
+                        /** @description Pending invites. */
                         invites: {
-                            email: string;
                             /** Format: date-time */
                             expiresAt: string;
                             id: string;
@@ -10951,10 +10973,7 @@ export interface operations {
                             role: "MANAGER" | "VIEWER";
                         }[];
                         members: {
-                            email: string | null;
                             id: string;
-                            /** @description Avatar URL. */
-                            image: string | null;
                             /** Format: date-time */
                             joinedAt: string;
                             /** @enum {string} */
@@ -11102,6 +11121,16 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description The website is not set up for this read. `code` says why, such as `backlinks_off` or `not_shopify`. */
+            409: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
             422: {
                 headers: {
@@ -11179,6 +11208,16 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is not set up for this read. `code` says why, such as `backlinks_off` or `not_shopify`. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;
@@ -12966,13 +13005,15 @@ export interface operations {
                             urlTo: string;
                             urlToStatusCode: number | null;
                         }[];
+                        /** @description The latest sync failed. With status ready, the links are from an older sync. */
+                        failed: boolean;
                         hasMore: boolean;
                         /** @description Pass it as cursor to get the next page. */
                         nextCursor: string | null;
                         /** @description Null when the website does not sync. */
                         nextSyncAt: string | null;
                         /** @enum {string} */
-                        status: "ready" | "syncing" | "trial";
+                        status: "ready" | "syncing" | "failed" | "trial";
                         syncedAt: string | null;
                         /** @description The domain or URL the sync tracks. */
                         target: string | null;
@@ -13013,6 +13054,16 @@ export interface operations {
             };
             /** @description Not found, or not readable by this key. */
             404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The website is not set up for this read. `code` says why, such as `backlinks_off` or `not_shopify`. */
+            409: {
                 headers: {
                     "Request-Id": components["headers"]["Request-Id"];
                     [name: string]: unknown;

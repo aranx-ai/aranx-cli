@@ -120,7 +120,7 @@ aranx articles delete <article-id> [flags]
 - API: `DELETE /v1/websites/{websiteId}/articles/{articleId}`
 - Access: danger (needs write access; asks to confirm, or --yes)
 
-Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass `<article-id>`. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use `aranx articles unpublish`.
+Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass `<article-id>`. This cannot be undone. cmsErrors lists CMS deletes and article.deleted webhooks that failed. To take a post offline but keep it, use `aranx articles unpublish`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -520,7 +520,7 @@ aranx articles update-categories <article-id> [flags]
 - API: `PUT /v1/websites/{websiteId}/articles/{articleId}/categories`
 - Access: write (needs write access)
 
-Set the CMS categories of one article. Pass `<article-id>` and 1 to 3 categories {id, name, slug} from `aranx categories list`; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with `aranx articles push` if the article is live.
+Set the CMS categories of one article. Pass `<article-id>` and 1 to 3 categories {id, name, slug} from `aranx categories list`; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. On an API connection it sends an article.updated webhook. Other CMS types change when the article is pushed again (`aranx articles push`). Undo: set the old categories.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -604,7 +604,7 @@ aranx business-memory add-customer [flags]
 - API: `POST /v1/websites/{websiteId}/business-memory/customers`
 - Access: write (needs write access)
 
-Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Undo: `aranx business-memory remove-customer`.
+Add an ideal customer profile to a website. Generation writes for these audiences. A website has a fixed maximum of active profiles. Returns profileId and revision. Undo: `aranx business-memory remove-customer` with that profileId and expectedRevision.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -707,7 +707,7 @@ aranx business-memory research [flags]
 - API: `GET /v1/websites/{websiteId}/business-memory/research`
 - Access: read
 
-Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. When a step failed, run `aranx business-memory research-retry`.
+Get the state of the research run of a website, step by step. run is null when the website has no run. Poll it while run.isActive is true. A failed step stays failed until `aranx business-memory research-retry` (paid) restarts it.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -855,7 +855,7 @@ aranx categories create [flags]
 - API: `POST /v1/websites/{websiteId}/categories`
 - Access: write (needs write access)
 
-Create a blog category on a website connected through the Aranx API (a custom site). Pass --name and optionally --slug and --parent. Other CMS types manage categories in their own admin. Returns the category. Undo: rename it with `aranx categories update`; categories cannot be deleted here.
+Create a blog category on a website connected through the Aranx API (a custom site). Pass --name and optionally --slug and --parent. Other CMS types manage categories in their own admin. Sends a category.created webhook to the receiver of the connection. Returns the category. Undo: rename it with `aranx categories update`; categories cannot be deleted here.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -877,7 +877,7 @@ aranx categories update <category-id> [flags]
 - API: `PATCH /v1/websites/{websiteId}/categories/{categoryId}`
 - Access: write (needs write access)
 
-Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass `<category-id>` from `aranx categories list` and the fields to change. Undo: send the old values.
+Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass `<category-id>` from `aranx categories list` and the fields to change. Sends a category.updated webhook to the receiver of the connection. Undo: send the old values.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -966,7 +966,6 @@ Add a competitor to the business memory of a website. Pass --url and optionally 
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--name` | string |  |  |
 | `--url` | string | yes |  |
 | `--description` | string |  |  |
@@ -988,7 +987,7 @@ aranx competitors update <competitor-id> [flags]
 - API: `PATCH /v1/websites/{websiteId}/competitors/{competitorId}`
 - Access: write (needs write access)
 
-Update one competitor: pass --url and --name or --description to change. Changing its url drops the rankings stored for the old address; the next research run collects new ones. Undo: send the old values.
+Update one competitor: pass --url and --name or --description to change. Changing its url deletes the rankings stored for the old address; the next research run collects rankings for the new one. Undo: send the old values. Deleted rankings cannot be restored.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1427,7 +1426,7 @@ aranx members list [flags]
 - API: `GET /v1/websites/{websiteId}/members`
 - Access: read
 
-List who can reach one website: the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. Read-only; members are managed in the app.
+List who can reach one website: the user IDs of the admins of its organization, its members with their role (MANAGER or VIEWER), the pending invites, and what you may change. No email addresses. Read-only; members are managed in the app.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1459,7 +1458,7 @@ aranx organization admins [flags]
 - API: `GET /v1/organization/admins`
 - Access: read
 
-List the admins of your organization and the pending admin invites. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.
+List the user IDs of the admins of your organization and the pending admin invites. No email addresses. Every admin manages billing and every website of the organization. Use it to answer who has full access. Fails with 403 when you are not an admin of an organization.
 
 #### `aranx organization subscriptions`
 
@@ -1472,7 +1471,7 @@ aranx organization subscriptions [flags]
 - API: `GET /v1/organization/subscriptions`
 - Access: read
 
-Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it before costly work to check that a website is paid or in trial. Fails with 403 when you are not an admin of an organization.
+Get the subscription of your organization and, per website, its plan, interval, status, and current period. Use it to explain why a write failed with subscription_required. It changes nothing; plans are managed in the app. Fails with 403 when you are not an admin of an organization.
 
 ### products
 
@@ -1779,7 +1778,7 @@ aranx seo backlinks [flags]
 - Access: read
 - Pages: cursor (`--cursor`, `--limit`, `--all`)
 
-List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends and trial while a trial waits to convert. Filter with state (live or lost). Pages of 25: use --all, or pass nextCursor as --cursor. Fails with 409 backlinks_off when the website does not track backlinks.
+List the backlinks of a website from the last weekly sync, strongest first: rank, anchor, dofollow, and when each was gained or lost, with the target, last and next sync. status is syncing before the first sync ends, failed when it failed, and trial while a trial waits to convert. failed: the latest sync failed. Filter with state (live or lost). Pages of 25: use --all, or pass nextCursor as --cursor. Fails with 409 backlinks_off when the website does not track backlinks.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
