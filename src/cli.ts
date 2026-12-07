@@ -212,6 +212,6 @@ export async function run(options: RunOptions): Promise<number> {
     }
     return await runGenerated(ctx, command, rest2);
   } catch (error) {
-    return reportError(ctx, error, commandHint);
+    return reportError(ctx, error, { commandHint, commands });
   }
 }

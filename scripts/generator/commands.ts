@@ -455,6 +455,8 @@ export function buildCommands(
         etag: hasEtag(spec, operation),
       };
       if (pagination) command.pagination = pagination;
+      if (typeof operation['x-operation'] === 'string')
+        command.operation = operation['x-operation'];
       if (typeof operation['x-mcp-tool'] === 'string') command.mcpTool = operation['x-mcp-tool'];
       const body = buildBody(spec, operation, taken);
       if (body) command.body = body;

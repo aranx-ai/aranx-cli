@@ -99,6 +99,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "me.get",
     "mcpTool": "whoami"
   },
   {
@@ -177,6 +178,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "public.articles.list",
     "mcpTool": "list_articles"
   },
   {
@@ -219,6 +221,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": true,
+    "operation": "public.articles.get",
     "mcpTool": "get_article",
     "raw": {
       "param": "format",
@@ -255,6 +258,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": true,
     "idempotencyKey": true,
     "etag": true,
+    "operation": "public.articles.update",
     "mcpTool": "update_article",
     "body": {
       "required": false,
@@ -394,6 +398,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.delete",
     "mcpTool": "delete_article"
   },
   {
@@ -422,6 +427,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "articles.cmsSync.live",
     "mcpTool": "get_cms_version"
   },
   {
@@ -450,6 +456,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.setDraft",
     "mcpTool": "set_article_draft",
     "body": {
       "required": false,
@@ -489,6 +496,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.articles.publish",
     "mcpTool": "publish_article",
     "body": {
       "required": false,
@@ -548,6 +556,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "publishing.articles.status",
     "mcpTool": "get_publish_status"
   },
   {
@@ -576,6 +585,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.repush",
     "mcpTool": "repush_article",
     "body": {
       "required": false,
@@ -615,6 +625,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.reschedule",
     "mcpTool": "reschedule_article",
     "body": {
       "required": true,
@@ -674,6 +685,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.restore",
     "mcpTool": "restore_article",
     "body": {
       "required": false,
@@ -713,6 +725,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.schedule",
     "mcpTool": "schedule_article",
     "body": {
       "required": true,
@@ -772,6 +785,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "articles.seoAnalysis.get",
     "mcpTool": "get_article_seo_analysis"
   },
   {
@@ -800,6 +814,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.cmsSync.check",
     "mcpTool": "check_cms_sync",
     "body": {
       "required": false,
@@ -863,6 +878,7 @@ export const commands: readonly CommandDef[] = [
       "nextCursorField": "nextCursor",
       "itemsField": "entries"
     },
+    "operation": "articles.cmsSync.history",
     "mcpTool": "list_article_sync_history"
   },
   {
@@ -900,6 +916,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.cmsSync.restore",
     "mcpTool": "restore_article_sync_version",
     "body": {
       "required": true,
@@ -975,6 +992,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.cmsSync.keepCms",
     "mcpTool": "keep_cms_version",
     "body": {
       "required": false,
@@ -1014,6 +1032,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.cmsSync.markChecked",
     "mcpTool": "mark_cms_save_checked",
     "body": {
       "required": false,
@@ -1053,6 +1072,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "articles.cmsSync.fix",
     "mcpTool": "get_article_sync_pause"
   },
   {
@@ -1090,6 +1110,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "articles.cmsSync.snapshot",
     "mcpTool": "get_article_sync_snapshot"
   },
   {
@@ -1118,6 +1139,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.cmsSync.useAranx",
     "mcpTool": "use_aranx_version",
     "body": {
       "required": true,
@@ -1176,6 +1198,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.unpublish",
     "mcpTool": "unpublish_article",
     "body": {
       "required": false,
@@ -1215,6 +1238,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.unschedule",
     "mcpTool": "unschedule_article",
     "body": {
       "required": false,
@@ -1254,6 +1278,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "articles.categories.update",
     "mcpTool": "set_article_categories",
     "body": {
       "required": true,
@@ -1328,6 +1353,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.articles.sendWebhook",
     "mcpTool": "send_article_webhook",
     "body": {
       "required": false,
@@ -1376,6 +1402,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.businessMemory.get",
     "mcpTool": "get_business_memory"
   },
   {
@@ -1393,6 +1420,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.overrides.update",
     "mcpTool": "update_business_memory",
     "body": {
       "required": true,
@@ -1546,6 +1574,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.customers.create",
     "mcpTool": "add_customer_profile",
     "body": {
       "required": true,
@@ -1694,6 +1723,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "knowledge.research.editLock",
     "mcpTool": "get_business_memory_edit_lock"
   },
   {
@@ -1733,6 +1763,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.businessMemory.history",
     "mcpTool": "get_business_memory_history"
   },
   {
@@ -1750,6 +1781,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.updates.dismiss",
     "mcpTool": "keep_business_memory_edits",
     "body": {
       "required": true,
@@ -1857,6 +1889,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.customers.remove",
     "mcpTool": "remove_customer_profile"
   },
   {
@@ -1874,6 +1907,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.businessMemory.research",
     "mcpTool": "get_research_status"
   },
   {
@@ -1891,6 +1925,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.research.retry",
     "mcpTool": "retry_research",
     "body": {
       "required": false,
@@ -1942,6 +1977,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.overrides.reset",
     "mcpTool": "reset_business_memory_field",
     "body": {
       "required": false,
@@ -1984,6 +2020,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.basics.update",
     "mcpTool": "update_brand_basics",
     "body": {
       "required": false,
@@ -2125,6 +2162,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.customers.update",
     "mcpTool": "update_customer_profile",
     "body": {
       "required": true,
@@ -2287,6 +2325,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "catalog.status",
     "mcpTool": "get_catalog_status"
   },
   {
@@ -2304,6 +2343,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "categories.list",
     "mcpTool": "list_categories"
   },
   {
@@ -2321,6 +2361,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "categories.create",
     "mcpTool": "create_category",
     "body": {
       "required": true,
@@ -2401,6 +2442,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "categories.update",
     "mcpTool": "update_category",
     "body": {
       "required": false,
@@ -2508,6 +2550,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "collections.list",
     "mcpTool": "list_collections"
   },
   {
@@ -2525,6 +2568,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "knowledge.competitors.list",
     "mcpTool": "list_competitors"
   },
   {
@@ -2553,6 +2597,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "knowledge.competitors.get",
     "mcpTool": "get_competitor"
   },
   {
@@ -2570,6 +2615,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.add",
     "mcpTool": "add_competitor",
     "body": {
       "required": true,
@@ -2734,6 +2780,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.update",
     "mcpTool": "update_competitor",
     "body": {
       "required": true,
@@ -2906,6 +2953,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.remove",
     "mcpTool": "remove_competitor"
   },
   {
@@ -2951,6 +2999,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "knowledge.competitors.research.history",
     "mcpTool": "get_competitor_research_history"
   },
   {
@@ -2979,6 +3028,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.research.updates.dismiss",
     "mcpTool": "keep_competitor_research_edits",
     "body": {
       "required": true,
@@ -3074,6 +3124,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.research.restore",
     "mcpTool": "restore_competitor_research",
     "body": {
       "required": true,
@@ -3202,6 +3253,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "knowledge.competitors.research.update",
     "mcpTool": "update_competitor_research",
     "body": {
       "required": true,
@@ -3316,6 +3368,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "contentSettings.images.get",
     "mcpTool": "get_image_settings"
   },
   {
@@ -3333,6 +3386,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "contentSettings.structure.get",
     "mcpTool": "get_structure_settings"
   },
   {
@@ -3350,6 +3404,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "contentSettings.writing.get",
     "mcpTool": "get_writing_settings"
   },
   {
@@ -3367,6 +3422,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "dashboard.get",
     "mcpTool": "get_dashboard"
   },
   {
@@ -3384,6 +3440,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "formats.get",
     "mcpTool": "get_format_mix"
   },
   {
@@ -3411,6 +3468,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "formats.setLevel",
     "mcpTool": "set_format_level",
     "body": {
       "required": true,
@@ -3546,6 +3604,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "public.ideas.list",
     "mcpTool": "list_keyword_ideas"
   },
   {
@@ -3563,6 +3622,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "public.ideas.search",
     "mcpTool": "search_keyword_ideas",
     "body": {
       "required": false,
@@ -3707,6 +3767,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "public.keywords.list",
     "mcpTool": "list_keywords"
   },
   {
@@ -3735,6 +3796,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": true,
+    "operation": "public.keywords.get",
     "mcpTool": "get_keyword"
   },
   {
@@ -3752,6 +3814,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "public.keywords.create",
     "mcpTool": "create_keyword",
     "body": {
       "required": true,
@@ -3985,6 +4048,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": true,
     "idempotencyKey": true,
     "etag": true,
+    "operation": "public.keywords.update",
     "mcpTool": "update_keyword",
     "body": {
       "required": false,
@@ -4185,6 +4249,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "public.keywords.delete",
     "mcpTool": "delete_keyword"
   },
   {
@@ -4213,6 +4278,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": true,
+    "operation": "public.keywords.rename",
     "mcpTool": "rename_keyword",
     "body": {
       "required": true,
@@ -4273,6 +4339,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "members.list",
     "mcpTool": "list_website_members"
   },
   {
@@ -4290,6 +4357,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "account.organization.get",
     "mcpTool": "get_organization"
   },
   {
@@ -4307,6 +4375,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "admins.list",
     "mcpTool": "list_admins"
   },
   {
@@ -4324,6 +4393,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "billing.subscriptions.list",
     "mcpTool": "get_subscription_status"
   },
   {
@@ -4408,6 +4478,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "products.list",
     "mcpTool": "list_products"
   },
   {
@@ -4436,6 +4507,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "products.get",
     "mcpTool": "get_product"
   },
   {
@@ -4453,6 +4525,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "publishing.connection.get",
     "mcpTool": "get_publishing_connection"
   },
   {
@@ -4470,6 +4543,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.connection.test",
     "mcpTool": "test_publishing_connection",
     "body": {
       "required": false,
@@ -4498,6 +4572,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.indexNow.get",
     "mcpTool": "get_indexnow_settings"
   },
   {
@@ -4515,6 +4590,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.localArticles.publish",
     "mcpTool": "publish_local_articles",
     "body": {
       "required": false,
@@ -4543,6 +4619,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.settings.update",
     "mcpTool": "set_publishing_method",
     "body": {
       "required": true,
@@ -4597,6 +4674,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "publishing.webhook.get",
     "mcpTool": "get_webhook_settings"
   },
   {
@@ -4625,6 +4703,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "publishing.webhookDeliveries.attempts",
     "mcpTool": "list_webhook_delivery_attempts"
   },
   {
@@ -4659,6 +4738,7 @@ export const commands: readonly CommandDef[] = [
       "totalField": "total",
       "itemsField": "logs"
     },
+    "operation": "publishing.webhookDeliveries.list",
     "mcpTool": "list_webhook_deliveries"
   },
   {
@@ -4686,6 +4766,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.webhookDeliveries.resend",
     "mcpTool": "resend_webhook_delivery",
     "body": {
       "required": false,
@@ -4714,6 +4795,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "publishing.webhook.test",
     "mcpTool": "send_test_webhook",
     "body": {
       "required": false,
@@ -4752,6 +4834,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.schedule.get",
     "mcpTool": "get_schedule"
   },
   {
@@ -4769,6 +4852,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "public.schedule.update",
     "mcpTool": "update_schedule",
     "body": {
       "required": false,
@@ -4829,6 +4913,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "seo.aiVisibility.get",
     "mcpTool": "get_ai_visibility"
   },
   {
@@ -4886,6 +4971,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "public.backlinks.list",
     "mcpTool": "get_backlinks_report"
   },
   {
@@ -4903,6 +4989,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "seo.bingWebmaster.get",
     "mcpTool": "get_bing_webmaster"
   },
   {
@@ -4920,6 +5007,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "seo.searchConsole.get",
     "mcpTool": "get_search_console_report"
   },
   {
@@ -4945,6 +5033,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "seo.visibility.get",
     "mcpTool": "get_visibility"
   },
   {
@@ -4988,6 +5077,7 @@ export const commands: readonly CommandDef[] = [
       "hasMoreField": "hasMore",
       "itemsField": "data"
     },
+    "operation": "public.websites.list",
     "mcpTool": "list_websites"
   },
   {
@@ -5005,6 +5095,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": false,
     "etag": false,
+    "operation": "public.websites.get",
     "mcpTool": "get_website"
   },
   {
@@ -5022,6 +5113,7 @@ export const commands: readonly CommandDef[] = [
     "ifMatch": false,
     "idempotencyKey": true,
     "etag": false,
+    "operation": "websites.rename",
     "mcpTool": "rename_website",
     "body": {
       "required": true,

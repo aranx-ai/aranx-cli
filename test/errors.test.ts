@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ApiError, CliError, ExitCode, exitCodeFor } from '../src/core/errors.ts';
 import { redactHeaders, redactText, redactUrl } from '../src/core/redact.ts';
 import { reportError } from '../src/core/report.ts';
+import { commands } from '../src/generated/commands.ts';
 import { fakeFetch, json, makeIo, runCli, WEBSITE_A } from './helpers.ts';
+
+const KEY = `aranx_user_${'test'}key000000`;
 
 describe('exit codes', () => {
   it('maps statuses and problem codes', () => {
@@ -49,7 +52,7 @@ describe('reportError', () => {
     reportError(
       c,
       new ApiError(428, { code: 'precondition_required', title: 'Precondition required' }),
-      'aranx keywords get',
+      { commandHint: 'aranx keywords get' },
     );
     expect(c.io.err()).toContain('This change needs --if-match <etag>');
     expect(c.io.err()).toContain('aranx keywords get');
@@ -59,6 +62,71 @@ describe('reportError', () => {
       new ApiError(412, { code: 'precondition_failed', title: 'Stale', etag: '"v2"' }),
     );
     expect(d.io.err()).toContain('Its current ETag is "v2"');
+  });
+
+  it('gives a CLI hint for key_read_only and hides the operation name', async () => {
+    const fetch = fakeFetch(() =>
+      json(
+        {
+          code: 'key_read_only',
+          title: 'Key is read-only',
+          status: 403,
+          detail: 'articles.cmsVersion.get changes data, and this connection can only read',
+          hint: 'Use a key with write access, or connect the app again with read and write.',
+          requestId: 'r',
+        },
+        403,
+      ),
+    );
+    const result = await runCli(['articles', 'cms-version', 'a1', '--website', WEBSITE_A], {
+      fetch,
+      env: { ARANX_API_KEY: KEY },
+    });
+    expect(result.code).toBe(ExitCode.permission);
+    expect(result.err).not.toContain('articles.cmsVersion.get');
+    expect(result.err).not.toContain('connect the app again');
+    expect(result.err).toContain('This request needs write access');
+    expect(result.err).toContain('`aranx login` and choose read and write');
+  });
+
+  it('names CLI commands instead of operation and MCP tool names', () => {
+    const c = ctx();
+    reportError(
+      c,
+      new ApiError(429, {
+        code: 'rate_limited',
+        title: 'Too many requests',
+        detail: 'Too many paid operations. Wait a minute, then retry public.ideas.search.',
+        hint: 'Call list_keyword_ideas instead, it is free.',
+      }),
+      { commands },
+    );
+    expect(c.io.err()).toContain('then retry `aranx ideas search`.');
+    expect(c.io.err()).toContain('Run `aranx ideas list` instead');
+    const d = ctx();
+    reportError(
+      d,
+      new ApiError(403, {
+        code: 'organization_admin_required',
+        detail: 'unknown.operation.name needs an organization admin',
+      }),
+      { commands },
+    );
+    expect(d.io.err()).toContain('This command needs an organization admin');
+  });
+
+  it('drops the server hint of a 401 for the CLI one', () => {
+    const c = ctx();
+    reportError(
+      c,
+      new ApiError(401, {
+        code: 'unauthorized',
+        title: 'Unauthorized',
+        hint: 'Send Authorization: Bearer <key> with a personal key.',
+      }),
+    );
+    expect(c.io.err()).not.toContain('Send Authorization');
+    expect(c.io.err()).toContain('Run `aranx login`');
   });
 
   it('prints JSON errors with --json', () => {
