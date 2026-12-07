@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resolveCredentials } from '../src/core/auth.ts';
 import { AuthError, ExitCode } from '../src/core/errors.ts';
@@ -358,6 +359,11 @@ describe('OAuth login', () => {
     expect(logout.code).toBe(0);
     expect(server.revoked).toHaveLength(1);
     expect(server.revoked[0]).toMatch(/^aranx_ort_/);
+    // The login left only its API URL in config.json, so the profile entry goes too.
+    const config = JSON.parse(await readFile(join(result.configDir, 'config.json'), 'utf8'));
+    expect(config.profiles).toEqual({});
+    expect((await stat(join(result.configDir, 'config.json'))).mode & 0o777).toBe(0o600);
+    await expect(stat(join(result.configDir, 'credentials', 'default.json'))).rejects.toThrow();
     const after = await runCli(['whoami'], {
       configDir: result.configDir,
       fetch: globalThis.fetch,

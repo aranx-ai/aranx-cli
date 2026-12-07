@@ -1,3 +1,5 @@
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ExitCode } from '../src/core/errors.ts';
 import { commands } from '../src/generated/commands.ts';
@@ -71,6 +73,51 @@ describe('permission gating', () => {
     expect(result.code).toBe(ExitCode.permission);
     expect(result.err).toContain('You can read Blog B but not change it (role VIEWER).');
     expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
+  });
+
+  it('refuses a dry run with a read-only credential and says why', async () => {
+    const fetch = api({ me: meBody({ access: 'read' }) });
+    const result = await runCli(
+      ['keywords', 'create', '--keyword', 'shoes', '--dry-run', '--website', WEBSITE_A],
+      { fetch, env: KEY },
+    );
+    expect(result.code).toBe(ExitCode.permission);
+    expect(result.err).toContain('A dry run of "aranx keywords create" writes nothing');
+    expect(result.err).toContain('needs write access');
+    expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
+  });
+
+  it('refuses `aranx api` writes with a read-only credential before calling the API', async () => {
+    for (const method of ['POST', 'PATCH', 'PUT', 'DELETE']) {
+      const fetch = api({ me: meBody({ access: 'read' }) });
+      const result = await runCli(
+        ['api', method, '/v1/websites/{websiteId}/keywords', '--website', WEBSITE_A],
+        { fetch, env: KEY },
+      );
+      expect(result.code, method).toBe(ExitCode.permission);
+      expect(result.err).toContain('this credential is read-only');
+      expect(result.err).toContain('personal key with write access');
+      expect(fetch.requests.filter((request) => request.method === method)).toHaveLength(0);
+    }
+  });
+
+  it('refuses `aranx api` writes on a website the caller can only read', async () => {
+    const fetch = api();
+    const result = await runCli(
+      ['api', 'POST', `/v1/websites/${WEBSITE_B}/keywords`, '--data', '{"keyword":"x"}'],
+      { fetch, env: KEY },
+    );
+    expect(result.code).toBe(ExitCode.permission);
+    expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
+  });
+
+  it('lets `aranx api` GET through with a read-only credential', async () => {
+    const fetch = api({ me: meBody({ access: 'read' }) });
+    const result = await runCli(['api', 'GET', `/v1/websites/${WEBSITE_A}/keywords/k1`], {
+      fetch,
+      env: KEY,
+    });
+    expect(result.code, result.err).toBe(0);
   });
 
   it('allows reads with a read-only credential', async () => {
@@ -524,7 +571,8 @@ describe('retries', () => {
     expect(ok.code).toBe(0);
     expect(flaky.requests).toHaveLength(3);
 
-    const down = fakeFetch(() => {
+    const down = fakeFetch((request) => {
+      if (request.url.pathname === '/v1/me') return json(meBody());
       throw new TypeError('fetch failed');
     });
     const failed = await runCli(['api', 'POST', '/v1/x', '--idempotency-key', 'k'], {
@@ -532,8 +580,9 @@ describe('retries', () => {
       env: KEY,
     });
     expect(failed.code).toBe(ExitCode.generic);
-    expect(down.requests).toHaveLength(3);
-    expect(new Set(down.requests.map((request) => request.headers.get('idempotency-key')))).toEqual(
+    const posts = calls(down, 'POST', '/v1/x');
+    expect(posts).toHaveLength(3);
+    expect(new Set(posts.map((request) => request.headers.get('idempotency-key')))).toEqual(
       new Set(['k']),
     );
   });
@@ -585,6 +634,73 @@ describe('help and completion', () => {
     const result = await runCli(['keyword', 'list']);
     expect(result.code).toBe(ExitCode.usage);
     expect(result.err).toContain('Did you mean "aranx keywords"?');
+  });
+});
+
+describe('whoami', () => {
+  it('shows the organization name from /v1/me, not an owner email or an ID', async () => {
+    const me = meBody();
+    me.websites[1]!.organizationName = 'owner@example.com';
+    const named = await runCli(['whoami'], {
+      fetch: api({ me }),
+      env: { ...KEY, NO_COLOR: '1' },
+      io: makeIo({ tty: true }),
+    });
+    expect(named.code, named.err).toBe(0);
+    expect(named.out).toMatch(/^organization\s+Example$/m);
+    expect(named.out).not.toContain('owner@example.com');
+
+    const unnamed = { ...me, organization: { id: 'org_1', companyName: null } };
+    const result = await runCli(['whoami'], {
+      fetch: api({ me: unnamed as unknown as ReturnType<typeof meBody> }),
+      env: { ...KEY, NO_COLOR: '1' },
+      io: makeIo({ tty: true }),
+    });
+    expect(result.out).toMatch(/^organization\s+-$/m);
+    expect(result.out).not.toContain('org_1');
+  });
+});
+
+describe('logout', () => {
+  const key = KEY.ARANX_API_KEY;
+  const readConfig = async (dir: string) =>
+    JSON.parse(await readFile(join(dir, 'config.json'), 'utf8')) as {
+      profiles: Record<string, unknown>;
+    };
+
+  it('removes the credentials and the profile entry that only held the login', async () => {
+    const login = await runCli(
+      ['login', '--with-token', '--profile', 'dev', '--api-url', 'https://api.dev.example.test'],
+      { fetch: api(), io: makeIo({ stdin: key }) },
+    );
+    expect(login.code, login.err).toBe(0);
+    expect((await readConfig(login.configDir)).profiles.dev).toEqual({
+      apiUrl: 'https://api.dev.example.test',
+    });
+
+    const logout = await runCli(['logout', '--profile', 'dev'], { configDir: login.configDir });
+    expect(logout.code, logout.err).toBe(0);
+    expect((await readConfig(login.configDir)).profiles).toEqual({});
+    expect((await stat(join(login.configDir, 'config.json'))).mode & 0o777).toBe(0o600);
+    await expect(stat(join(login.configDir, 'credentials', 'dev.json'))).rejects.toThrow();
+  });
+
+  it('keeps a profile entry that also holds a default website', async () => {
+    const login = await runCli(
+      ['login', '--with-token', '--api-url', 'https://api.dev.example.test'],
+      { fetch: api(), io: makeIo({ stdin: key }) },
+    );
+    expect(login.code, login.err).toBe(0);
+    await runCli(['websites', 'use', WEBSITE_A, '--api-url', 'https://api.dev.example.test'], {
+      configDir: login.configDir,
+      fetch: api(),
+    });
+    await runCli(['logout'], { configDir: login.configDir });
+    expect((await readConfig(login.configDir)).profiles.default).toMatchObject({
+      apiUrl: 'https://api.dev.example.test',
+      website: { id: WEBSITE_A },
+    });
+    await expect(stat(join(login.configDir, 'credentials', 'default.json'))).rejects.toThrow();
   });
 });
 

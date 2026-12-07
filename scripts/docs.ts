@@ -13,8 +13,16 @@ import type { CommandDef } from '../src/types.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** Puts `<positional>` in a code span, so Markdown does not read it as an HTML tag. */
+function codePositionals(text: string): string {
+  return text
+    .split(/(`[^`]*`)/)
+    .map((part, index) => (index % 2 === 1 ? part : part.replace(/<([a-z][a-z0-9-]*)>/g, '`<$1>`')))
+    .join('');
+}
+
 function escapeCell(text: string): string {
-  return text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  return codePositionals(text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim());
 }
 
 function typeOf(flag: FlagSpec): string {
@@ -84,7 +92,7 @@ for (const group of groups) {
     if (pages) lines.push(pages);
     if (command.etag) lines.push('- Returns an ETag');
     lines.push('');
-    if (command.description) lines.push(command.description, '');
+    if (command.description) lines.push(codePositionals(command.description), '');
     const { params, body, common } = commandFlags(command);
     const all = [...params, ...body, ...common];
     if (all.length > 0) {

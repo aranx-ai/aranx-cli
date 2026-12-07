@@ -106,6 +106,22 @@ export async function resolveWebsite(
   );
 }
 
+export interface WriteCheck {
+  /** Words that name the command in messages, such as "keywords create". */
+  commandName: string;
+  websiteId?: string;
+  /** The command runs as a dry run. The API still needs write access for it. */
+  dryRun?: boolean;
+}
+
+/** The CLI step that gives a credential write access. */
+export function writeAccessHint(type: string | undefined): string {
+  if (type === 'oauth') return 'Run `aranx login` again and choose read and write.';
+  if (type === 'api-key')
+    return 'Use a personal key with write access: `aranx login --with-token`, or ARANX_API_KEY.';
+  return 'Run `aranx login` and choose read and write, or use a personal key with write access.';
+}
+
 /**
  * Refuses a write or danger command before it calls the API when /v1/me says the credential
  * is read-only or cannot change the website.
@@ -114,19 +130,17 @@ export async function checkWriteAccess(
   ctx: Context,
   api: ApiClient,
   access: Access,
-  websiteId: string | undefined,
-  commandName: string,
+  check: WriteCheck,
 ): Promise<void> {
   if (access === 'read') return;
+  const { commandName, websiteId, dryRun } = check;
   const me = await getMe(ctx, api);
   if (me.credential.access === 'read') {
-    const hint =
-      me.credential.type === 'oauth'
-        ? 'Run `aranx login` without --read-only to grant write access.'
-        : 'Use a personal key with write access.';
     throw new PermissionError(
-      `"aranx ${commandName}" changes data, and this credential is read-only.`,
-      hint,
+      dryRun
+        ? `A dry run of "aranx ${commandName}" writes nothing, but the API still needs write access for it, and this credential is read-only.`
+        : `"aranx ${commandName}" changes data, and this credential is read-only.`,
+      writeAccessHint(me.credential.type),
     );
   }
   if (!websiteId) return;

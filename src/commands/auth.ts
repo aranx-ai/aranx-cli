@@ -145,6 +145,7 @@ export async function runLogout(ctx: Context, argv: string[]): Promise<number> {
       }
     }
     await ctx.credentials.remove(ctx.profile);
+    await ctx.config.forgetLogin(ctx.profile);
     await removeFile(join(ctx.configDir, 'cache', `me-${ctx.profile}.json`));
     clearMeMemoryCache();
     ctx.io.stderr.write(
@@ -176,7 +177,9 @@ export async function runWhoami(ctx: Context, argv: string[]): Promise<number> {
     renderKeyValue(
       {
         user: me.user.email ?? me.user.id,
-        organization: me.organization?.companyName ?? me.organization?.id ?? null,
+        // The name of the organization you are an admin of. A website's organizationName names
+        // the owner of a shared website, not yours, so it never fills this line.
+        organization: me.organization?.companyName?.trim() || null,
         credential: `${me.credential.type}, ${me.credential.access} access`,
         websites: me.websites.length,
         profile: ctx.profile,

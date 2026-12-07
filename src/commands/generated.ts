@@ -5,11 +5,11 @@ import { buildBody, readDataArg } from '../core/body.ts';
 import type { Context } from '../core/context.ts';
 import { CliError, ExitCode, UsageError } from '../core/errors.ts';
 import type { ApiClient, QueryValue } from '../core/http.ts';
-import { colors, printNdjson, printResult, renderTable } from '../core/output.ts';
+import { colors, printNdjson, printResult, renderTable, tableWidth } from '../core/output.ts';
 import { checkWriteAccess, resolveWebsite } from '../core/website.ts';
 import type { CommandDef, Pagination } from '../types.ts';
 import { allFlags } from './flags.ts';
-import { commandHelp } from './help.ts';
+import { commandHelp, helpWidth } from './help.ts';
 
 export interface PreparedRequest {
   method: string;
@@ -143,7 +143,7 @@ async function printAll(
     else rows.push(...page.items);
   }
   if (!ctx.json)
-    ctx.io.stdout.write(renderTable(rows, colors(ctx.color), ctx.io.stdout.columns ?? 120));
+    ctx.io.stdout.write(renderTable(rows, colors(ctx.color), tableWidth(ctx.io.stdout)));
 }
 
 /** Runs one generated command. `argv` holds everything after the group and action words. */
@@ -164,9 +164,7 @@ export async function runGenerated(
     flags.website = positionals.shift();
   }
   if (flags.help) {
-    ctx.io.stdout.write(
-      commandHelp(command, ctx.color, Math.min(ctx.io.stdout.columns ?? 100, 100)),
-    );
+    ctx.io.stdout.write(commandHelp(command, ctx.color, helpWidth(ctx.io.stdout)));
     return ExitCode.ok;
   }
   if (flags.all && !command.pagination) {
@@ -192,8 +190,12 @@ export async function runGenerated(
     ? await resolveWebsite(ctx, api, typeof flags.website === 'string' ? flags.website : undefined)
     : undefined;
   const name = `${command.group} ${command.action}`;
-  await checkWriteAccess(ctx, api, command.access, website?.id, name);
   const request = await prepareRequest(ctx, command, flags, positionals, website?.id);
+  await checkWriteAccess(ctx, api, command.access, {
+    commandName: name,
+    websiteId: website?.id,
+    dryRun: isDryRun(request.body),
+  });
 
   if (command.access === 'danger') {
     await confirmDanger(
@@ -240,4 +242,11 @@ function pageFlag(command: CommandDef): string | undefined {
   if (!pagination) return undefined;
   const name = pagination.style === 'cursor' ? pagination.cursorParam : pagination.pageParam;
   return command.params.find((param) => param.in === 'query' && param.name === name)?.flag;
+}
+
+/** The body asks the API for a dry run (`dryRun: true`). */
+export function isDryRun(body: unknown): boolean {
+  return (
+    body !== null && typeof body === 'object' && (body as { dryRun?: unknown }).dryRun === true
+  );
 }

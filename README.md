@@ -58,8 +58,10 @@ The Aranx server has no device flow, so a machine without a browser needs a pers
 ```sh
 aranx whoami        # user, organization, credential, websites
 aranx auth status   # where the credential comes from, its access, and when it expires
-aranx logout        # revokes the OAuth grant and deletes stored credentials
+aranx logout        # revokes the OAuth grant and deletes the profile's login
 ```
+
+`aranx logout` deletes the credentials file of the profile. It also removes the profile from `config.json` when the login was all it held. A default website keeps the profile.
 
 No command prints a token, including `--debug`.
 
@@ -144,7 +146,7 @@ The full list of commands and flags is in [docs/commands.md](docs/commands.md). 
 - Each write sends an `Idempotency-Key`. The CLI makes a new UUID for each command and sends the same key on retries, so a retried write runs once. Set your own with `--idempotency-key`.
 - Commands that take `If-Match` have an `--if-match` flag. When the API answers 428, read the resource first and pass its ETag. A 412 means the resource changed since you read it.
 - Deletes and other dangerous operations ask for confirmation in a terminal. Without a terminal they need `--yes`.
-- When your credential is read-only, or your role on the website cannot write, the CLI stops before it calls the API. `--help` marks these commands with "needs write access".
+- When your credential is read-only, or your role on the website cannot write, the CLI stops before it calls the API. `--help` marks these commands with "needs write access". The same check covers `aranx api` with POST, PATCH, PUT, or DELETE, and dry runs: a dry run writes nothing, but the API still needs write access for it.
 - The CLI retries 429 and 503 answers that carry `Retry-After` (up to 3 tries, waits of 60 seconds at most), and network errors on requests that are safe to repeat.
 
 ## Exit codes
@@ -218,6 +220,8 @@ pnpm generate --spec ../openapi.json # from a file or another URL
 pnpm run docs                        # rewrites docs/commands.md
 ```
 
+The spec descriptions are written for MCP tools. The generator rewrites them for the help text: a tool name such as `update_keyword` becomes `aranx keywords update`, and `Pass keywordId` becomes `Pass <keyword-id>`. The rules are in `scripts/generator/text.ts`.
+
 CI checks that the generated files match the committed spec.
 
 ### Dependencies
@@ -245,7 +249,7 @@ Development dependencies:
 
 ### Release
 
-Set the version in `package.json` and `CHANGELOG.md`, commit, and push a tag `v<version>`. The release workflow tests, builds, publishes to npm with provenance, and creates a GitHub release.
+Set the version in `package.json` and `CHANGELOG.md`, commit, and push a tag `v<version>`. The release workflow tests, builds, publishes to npm with provenance, and creates a GitHub release. A version with a hyphen, such as `0.2.0-beta.1`, goes to the `beta` dist-tag and a GitHub prerelease. Other versions go to `latest`.
 
 ## License
 

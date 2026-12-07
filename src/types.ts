@@ -84,6 +84,8 @@ export interface CommandDef {
   summary: string;
   description: string;
   access: Access;
+  /** The server's internal operation name (`x-operation`). Errors may name it. */
+  operation?: string;
   mcpTool?: string;
   /** The path has {websiteId}; --website fills it. */
   websiteScoped: boolean;

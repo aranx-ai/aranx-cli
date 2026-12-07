@@ -2,7 +2,7 @@ import { runAuth, runLogin, runLogout, runWhoami } from './commands/auth.ts';
 import { runCompletion } from './commands/completion.ts';
 import { COMMON_COMMAND_FLAGS } from './commands/flags.ts';
 import { runGenerated } from './commands/generated.ts';
-import { commandHelp, groupHelp, rootHelp } from './commands/help.ts';
+import { commandHelp, groupHelp, helpWidth, rootHelp } from './commands/help.ts';
 import { runApi, runWebsitesUse } from './commands/misc.ts';
 import { closest, globalValueFlags, positionalIndexes } from './core/args.ts';
 import {
@@ -121,7 +121,7 @@ export async function run(options: RunOptions): Promise<number> {
     return reportError(fallback, error);
   }
 
-  const width = Math.min(io.stdout.columns ?? 100, 100);
+  const width = helpWidth(io.stdout);
   const valueFlags = globalValueFlags(Object.values(COMMON_COMMAND_FLAGS));
   const positions = positionalIndexes(argv, valueFlags);
   const word = (n: number) => (positions[n] === undefined ? undefined : argv[positions[n]!]);
@@ -212,6 +212,6 @@ export async function run(options: RunOptions): Promise<number> {
     }
     return await runGenerated(ctx, command, rest2);
   } catch (error) {
-    return reportError(ctx, error, commandHint);
+    return reportError(ctx, error, { commandHint, commands });
   }
 }

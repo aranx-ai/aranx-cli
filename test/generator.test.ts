@@ -340,3 +340,51 @@ describe('collisions', () => {
     expect(() => buildCommands(current)).not.toThrow();
   });
 });
+
+describe('help text for the CLI', () => {
+  const { commands: built } = buildCommands(current);
+  const tools = built.map((command) => command.mcpTool).filter(Boolean) as string[];
+  const texts = built.flatMap((command) => [
+    command.summary,
+    command.description,
+    ...command.params.map((param) => param.description ?? ''),
+    ...(command.body?.fields ?? []).map((field) => field.description ?? ''),
+  ]);
+
+  it('names CLI commands instead of MCP tools', () => {
+    for (const tool of tools) {
+      const pattern = new RegExp(`(?<![\\w.])${tool}(?!\\w)`);
+      expect(
+        texts.filter((text) => pattern.test(text)),
+        tool,
+      ).toEqual([]);
+    }
+    expect(find(built, 'keywordsCreate').description).toContain(
+      'use `aranx keywords update` instead',
+    );
+    expect(find(built, 'articlesUpdate').description).toContain('run `aranx articles push`');
+  });
+
+  it('turns "Pass <param>" into flags and positionals and drops websiteId', () => {
+    expect(texts.filter((text) => /\b[Pp]ass websiteId\b/.test(text))).toEqual([]);
+    expect(find(built, 'publishingArticlesPublish').description).toContain(
+      'Pass <article-id> and --status.',
+    );
+    expect(find(built, 'keywordsCreate').description).toContain(
+      'pass --keyword (the search phrase), optionally --scheduled-date',
+    );
+    expect(find(built, 'keywordsCreate').description).toContain('Run it with --dry-run first');
+    expect(find(built, 'articlesGet').description).toContain('this etag as --if-match');
+    expect(find(built, 'keywordsList').description).toContain(
+      'use --all, or pass nextCursor as --cursor',
+    );
+    // A word after "the" is prose, not the flag.
+    expect(find(built, 'knowledgeOverridesReset').description).toContain('Pass the field.');
+  });
+
+  it('drops MCP wording', () => {
+    const me = find(built, 'meGet').description;
+    expect(me).not.toMatch(/^Call this first/);
+    expect(texts.filter((text) => /\btools?\b/.test(text))).toEqual([]);
+  });
+});

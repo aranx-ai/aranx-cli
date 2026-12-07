@@ -21,11 +21,21 @@ export const BUILTIN_HELP: BuiltinHelp[] = [
   { name: 'completion', summary: 'Print a shell completion script (bash, zsh, fish)' },
 ];
 
+/** Help wraps at the terminal width, up to 100 columns, and at 100 when the width is unknown. */
+export function helpWidth(out: { columns?: number }): number {
+  return out.columns && out.columns > 0 ? Math.min(out.columns, 100) : 100;
+}
+
 /** Wraps text to `width` columns with an indent on every line. */
 export function wrap(text: string, width: number, indent = ''): string {
   const out: string[] = [];
   for (const paragraph of text.split(/\n\s*\n/)) {
-    const words = paragraph.replace(/\s+/g, ' ').trim().split(' ');
+    // A `code span` (a command name) stays on one line.
+    const words =
+      paragraph
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(/(?:`[^`]*`|\S)+/g) ?? [];
     let line = '';
     for (const word of words) {
       if (line && indent.length + line.length + 1 + word.length > width) {
