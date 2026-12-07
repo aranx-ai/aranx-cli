@@ -5,11 +5,11 @@ import { buildBody, readDataArg } from '../core/body.ts';
 import type { Context } from '../core/context.ts';
 import { CliError, ExitCode, UsageError } from '../core/errors.ts';
 import type { ApiClient, QueryValue } from '../core/http.ts';
-import { colors, printNdjson, printResult, renderTable } from '../core/output.ts';
+import { colors, printNdjson, printResult, renderTable, tableWidth } from '../core/output.ts';
 import { checkWriteAccess, resolveWebsite } from '../core/website.ts';
 import type { CommandDef, Pagination } from '../types.ts';
 import { allFlags } from './flags.ts';
-import { commandHelp } from './help.ts';
+import { commandHelp, helpWidth } from './help.ts';
 
 export interface PreparedRequest {
   method: string;
@@ -143,7 +143,7 @@ async function printAll(
     else rows.push(...page.items);
   }
   if (!ctx.json)
-    ctx.io.stdout.write(renderTable(rows, colors(ctx.color), ctx.io.stdout.columns ?? 120));
+    ctx.io.stdout.write(renderTable(rows, colors(ctx.color), tableWidth(ctx.io.stdout)));
 }
 
 /** Runs one generated command. `argv` holds everything after the group and action words. */
@@ -164,9 +164,7 @@ export async function runGenerated(
     flags.website = positionals.shift();
   }
   if (flags.help) {
-    ctx.io.stdout.write(
-      commandHelp(command, ctx.color, Math.min(ctx.io.stdout.columns ?? 100, 100)),
-    );
+    ctx.io.stdout.write(commandHelp(command, ctx.color, helpWidth(ctx.io.stdout)));
     return ExitCode.ok;
   }
   if (flags.all && !command.pagination) {

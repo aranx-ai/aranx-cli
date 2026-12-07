@@ -109,30 +109,53 @@ export function pickColumns(rows: readonly Record<string, unknown>[], max = 7): 
   return ordered.slice(0, max);
 }
 
+/** `scheduledDate` -> "SCHEDULED DATE", `created_at` -> "CREATED AT". */
+export function columnHeader(column: string): string {
+  return column
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .replace(/[_\s]+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+/**
+ * The width a table may use: the terminal width, or undefined when stdout is not a terminal
+ * or reports no width. An undefined width means no column is cut.
+ */
+export function tableWidth(out: Output): number | undefined {
+  return out.isTTY && out.columns && out.columns > 0 ? out.columns : undefined;
+}
+
+/** Longest cell text when the table has a width to fit. */
+const MAX_CELL = 60;
+
 export function renderTable(
   rows: readonly Record<string, unknown>[],
   c: Colors,
-  width = 120,
+  width?: number,
   columns = pickColumns(rows),
 ): string {
   if (rows.length === 0) return `${c.dim('No results.')}\n`;
   if (columns.length === 0) return rows.map((row) => JSON.stringify(row)).join('\n') + '\n';
   const gap = 2;
-  const natural = columns.map((column) =>
-    Math.max(column.length, ...rows.map((row) => cell(row[column], 60).length)),
+  const maxCell = width === undefined ? Number.POSITIVE_INFINITY : MAX_CELL;
+  const headers = columns.map(columnHeader);
+  const natural = columns.map((column, i) =>
+    Math.max(headers[i]!.length, ...rows.map((row) => cell(row[column], maxCell).length)),
   );
   // Shrink the widest columns until the table fits.
   const widths = [...natural];
   const total = () => widths.reduce((sum, w) => sum + w, 0) + gap * (widths.length - 1);
-  while (total() > width) {
+  while (width !== undefined && total() > width) {
     const widest = widths.indexOf(Math.max(...widths));
     if (widths[widest]! <= 8) break;
     widths[widest]!--;
   }
   const pad = (text: string, w: number) => text + ' '.repeat(Math.max(0, w - visibleLength(text)));
   const lines = [
-    columns
-      .map((column, i) => c.bold(pad(oneLine(column.toUpperCase(), widths[i]!), widths[i]!)))
+    headers
+      .map((header, i) => c.bold(pad(oneLine(header, widths[i]!), widths[i]!)))
       .join('  ')
       .trimEnd(),
     ...rows.map((row) =>
@@ -215,7 +238,7 @@ export function printResult(ctx: Context, value: unknown, options: PrintOptions 
     return;
   }
   const c = colors(ctx.color);
-  const width = out.columns ?? 120;
+  const width = tableWidth(out);
   if (typeof value === 'string') {
     out.write(value.endsWith('\n') ? value : `${value}\n`);
     return;
