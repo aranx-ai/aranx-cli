@@ -30,19 +30,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: npm pack
+      - name: Pick the npm dist-tag
+        id: tag
+        # A version with a hyphen (0.2.0-beta.1) is a prerelease: npm 11 refuses to publish
+        # it without --tag, and it must not become latest.
+        run: |
+          tag="$(node scripts/dist-tag.mjs "$(node -p "require('./package.json').version")")"
+          echo "dist-tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "npm dist-tag: $tag"
       - name: Publish to npm
         # Trusted publishing (OIDC) needs npm 11.5.1 or later and no token. When the
         # NPM_TOKEN secret is set, it is used instead.
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ steps.tag.outputs.dist-tag }}
         run: |
           npm install --global npm@11
           if [ -n "$NPM_TOKEN" ]; then
             printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$RUNNER_TEMP/.npmrc"
             export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc"
           fi
-          npm publish ./aranx-*.tgz --provenance --access public
+          npm publish ./aranx-*.tgz --provenance --access public --tag "$DIST_TAG"
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" aranx-*.tgz --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          DIST_TAG: ${{ steps.tag.outputs.dist-tag }}
+        run: |
+          prerelease=""
+          if [ "$DIST_TAG" != latest ]; then prerelease="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" aranx-*.tgz --title "$GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease
