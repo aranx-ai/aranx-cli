@@ -30,7 +30,12 @@ export function helpWidth(out: { columns?: number }): number {
 export function wrap(text: string, width: number, indent = ''): string {
   const out: string[] = [];
   for (const paragraph of text.split(/\n\s*\n/)) {
-    const words = paragraph.replace(/\s+/g, ' ').trim().split(' ');
+    // A `code span` (a command name) stays on one line.
+    const words =
+      paragraph
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(/(?:`[^`]*`|\S)+/g) ?? [];
     let line = '';
     for (const word of words) {
       if (line && indent.length + line.length + 1 + word.length > width) {

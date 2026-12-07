@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { helpWidth } from '../src/commands/help.ts';
+import { helpWidth, wrap } from '../src/commands/help.ts';
 import { colors, columnHeader, renderTable, tableWidth } from '../src/core/output.ts';
 import { fakeFetch, json, makeIo, runCli, WEBSITE_A } from './helpers.ts';
 
@@ -62,5 +62,14 @@ describe('table width', () => {
     expect(helpWidth({ columns: 0 })).toBe(100);
     expect(helpWidth({})).toBe(100);
     expect(helpWidth({ columns: 60 })).toBe(60);
+  });
+});
+
+describe('help wrapping', () => {
+  it('keeps a code span on one line', () => {
+    const text = 'Undo: `aranx articles unpublish` or `aranx articles delete`.';
+    for (const line of wrap(text, 20).split('\n')) {
+      expect((line.match(/`/g) ?? []).length % 2).toBe(0);
+    }
   });
 });
