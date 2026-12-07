@@ -107,6 +107,20 @@ export class ConfigStore {
     await writeJsonAtomic(this.file, { ...config, profiles }, this.dir);
     return next;
   }
+
+  /**
+   * Removes the profile entry when it holds only what a login stored (the API URL). An entry
+   * with other settings, such as a default website, stays. Returns true when it removed one.
+   */
+  async forgetLogin(profile: string): Promise<boolean> {
+    const config = await readJson<ConfigFile>(this.file);
+    const settings = config?.profiles?.[profile];
+    if (!config || !settings) return false;
+    if (Object.keys(settings).some((key) => key !== 'apiUrl')) return false;
+    const { [profile]: _removed, ...profiles } = config.profiles ?? {};
+    await writeJsonAtomic(this.file, { ...config, profiles }, this.dir);
+    return true;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

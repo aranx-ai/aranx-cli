@@ -58,8 +58,10 @@ The Aranx server has no device flow, so a machine without a browser needs a pers
 ```sh
 aranx whoami        # user, organization, credential, websites
 aranx auth status   # where the credential comes from, its access, and when it expires
-aranx logout        # revokes the OAuth grant and deletes stored credentials
+aranx logout        # revokes the OAuth grant and deletes the profile's login
 ```
+
+`aranx logout` deletes the credentials file of the profile. It also removes the profile from `config.json` when the login was all it held. A default website keeps the profile.
 
 No command prints a token, including `--debug`.
 

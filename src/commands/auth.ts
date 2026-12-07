@@ -145,6 +145,7 @@ export async function runLogout(ctx: Context, argv: string[]): Promise<number> {
       }
     }
     await ctx.credentials.remove(ctx.profile);
+    await ctx.config.forgetLogin(ctx.profile);
     await removeFile(join(ctx.configDir, 'cache', `me-${ctx.profile}.json`));
     clearMeMemoryCache();
     ctx.io.stderr.write(

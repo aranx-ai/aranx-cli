@@ -1,3 +1,5 @@
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ExitCode } from '../src/core/errors.ts';
 import { commands } from '../src/generated/commands.ts';
@@ -656,6 +658,49 @@ describe('whoami', () => {
     });
     expect(result.out).toMatch(/^organization\s+-$/m);
     expect(result.out).not.toContain('org_1');
+  });
+});
+
+describe('logout', () => {
+  const key = KEY.ARANX_API_KEY;
+  const readConfig = async (dir: string) =>
+    JSON.parse(await readFile(join(dir, 'config.json'), 'utf8')) as {
+      profiles: Record<string, unknown>;
+    };
+
+  it('removes the credentials and the profile entry that only held the login', async () => {
+    const login = await runCli(
+      ['login', '--with-token', '--profile', 'dev', '--api-url', 'https://api.dev.example.test'],
+      { fetch: api(), io: makeIo({ stdin: key }) },
+    );
+    expect(login.code, login.err).toBe(0);
+    expect((await readConfig(login.configDir)).profiles.dev).toEqual({
+      apiUrl: 'https://api.dev.example.test',
+    });
+
+    const logout = await runCli(['logout', '--profile', 'dev'], { configDir: login.configDir });
+    expect(logout.code, logout.err).toBe(0);
+    expect((await readConfig(login.configDir)).profiles).toEqual({});
+    expect((await stat(join(login.configDir, 'config.json'))).mode & 0o777).toBe(0o600);
+    await expect(stat(join(login.configDir, 'credentials', 'dev.json'))).rejects.toThrow();
+  });
+
+  it('keeps a profile entry that also holds a default website', async () => {
+    const login = await runCli(
+      ['login', '--with-token', '--api-url', 'https://api.dev.example.test'],
+      { fetch: api(), io: makeIo({ stdin: key }) },
+    );
+    expect(login.code, login.err).toBe(0);
+    await runCli(['websites', 'use', WEBSITE_A, '--api-url', 'https://api.dev.example.test'], {
+      configDir: login.configDir,
+      fetch: api(),
+    });
+    await runCli(['logout'], { configDir: login.configDir });
+    expect((await readConfig(login.configDir)).profiles.default).toMatchObject({
+      apiUrl: 'https://api.dev.example.test',
+      website: { id: WEBSITE_A },
+    });
+    await expect(stat(join(login.configDir, 'credentials', 'default.json'))).rejects.toThrow();
   });
 });
 
