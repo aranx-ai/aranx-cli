@@ -7,14 +7,14 @@ The commands are generated from the [Aranx OpenAPI spec](https://docs.aranx.com/
 ## Install
 
 ```sh
-npm install --global aranx
+npm install --global @aranx/cli
 aranx --help
 ```
 
 To run it without a global install:
 
 ```sh
-npx aranx --help
+npx @aranx/cli --help
 ```
 
 It needs Node.js 20 or later.
