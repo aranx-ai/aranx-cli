@@ -72,11 +72,11 @@ aranx articles get <article-id> [flags]
 - Access: read
 - Returns an ETag
 
-Read one article to review or edit it. Pass <article-id> and --format: markdown (default), html, or json. Returns the title, slug, meta fields, status, url, categories, images, content, cms.pendingPush, keywordId, warnings (required links generation could not place), and etag. Keep an image url in the body to keep that image. Next: `aranx articles update` with the same format and this etag as --if-match.
+Read one article to review or edit it. Pass `<article-id>` and --format: markdown (default), html, or json. Returns the title, slug, meta fields, status, url, categories, images, content, cms.pendingPush, keywordId, warnings (required links generation could not place), and etag. Keep an image url in the body to keep that image. Next: `aranx articles update` with the same format and this etag as --if-match.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--format` | string: markdown, html, json |  | markdown (default), html, or json (the node tree). Edit with the same format you read. Default: "markdown". |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
@@ -96,7 +96,7 @@ Edit an article. Read it with `aranx articles get` first and send only the field
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--title` | string |  |  |
 | `--meta-title` | string |  |  |
 | `--meta-description` | string |  |  |
@@ -120,11 +120,11 @@ aranx articles delete <article-id> [flags]
 - API: `DELETE /v1/websites/{websiteId}/articles/{articleId}`
 - Access: danger (needs write access; asks to confirm, or --yes)
 
-Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass <article-id>. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use `aranx articles unpublish`.
+Delete an article, its images, and its keyword, and remove the post from the connected CMS. Pass `<article-id>`. This cannot be undone. cmsErrors lists CMS deletes that failed. To take a post offline but keep it, use `aranx articles unpublish`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
 | `--yes` | boolean |  | Skip the confirmation prompt |
@@ -144,7 +144,7 @@ Read the version of an article on its CMS: title, plain text, and hSeen, the has
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx articles draft`
@@ -158,11 +158,11 @@ aranx articles draft <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/draft`
 - Access: write (needs write access)
 
-Make an article a draft, in Aranx and on the connected CMS. Pass <article-id>. A published post leaves the live site. Undo: `aranx articles publish`.
+Make an article a draft, in Aranx and on the connected CMS. Pass `<article-id>`. A published post leaves the live site. Undo: `aranx articles publish`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -178,11 +178,11 @@ aranx articles publish <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/publish`
 - Access: write (needs write access)
 
-Push one article to the connected WordPress, Shopify, Webflow, or Wix site, as a published post or a draft. Pass <article-id> and --status. The post goes live on the customer's site. Undo: `aranx articles unpublish` (keeps it as a draft) or `aranx articles delete`. Next: `aranx articles publish-status` for the live URL.
+Push one article to the connected WordPress, Shopify, Webflow, or Wix site, as a published post or a draft. Pass `<article-id>` and --status. The post goes live on the customer's site. Undo: `aranx articles unpublish` (keeps it as a draft) or `aranx articles delete`. Next: `aranx articles publish-status` for the live URL.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--status` | string: publish, draft |  |  |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -203,7 +203,7 @@ Get the publish state of one article: Aranx status, CMS post ID and URL, last pu
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx articles push`
@@ -217,11 +217,11 @@ aranx articles push <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/push`
 - Access: write (needs write access)
 
-Send the Aranx version of an article to its connected CMS when cms.pendingPush is true, for example after `aranx articles update`. Pass <article-id>. Works for a published article, and for a draft or scheduled one when draft sync is on. On a synced CMS the push stops with a conflict when the CMS holds edits Aranx has not imported, instead of overwriting them. It replaces the post on the live site and cannot be undone from Aranx. Returns message and partial.
+Send the Aranx version of an article to its connected CMS when cms.pendingPush is true, for example after `aranx articles update`. Pass `<article-id>`. Works for a published article, and for a draft or scheduled one when draft sync is on. On a synced CMS the push stops with a conflict when the CMS holds edits Aranx has not imported, instead of overwriting them. It replaces the post on the live site and cannot be undone from Aranx. Returns message and partial.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -237,11 +237,11 @@ aranx articles reschedule <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/reschedule`
 - Access: write (needs write access)
 
-Move a scheduled article to another future date and time, on Aranx and on the connected CMS. Pass <article-id> and --scheduled-date (ISO). Undo: reschedule it again or `aranx articles unschedule`.
+Move a scheduled article to another future date and time, on Aranx and on the connected CMS. Pass `<article-id>` and --scheduled-date (ISO). Undo: reschedule it again or `aranx articles unschedule`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--scheduled-date` | string | yes | UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -258,11 +258,11 @@ aranx articles restore <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/restore`
 - Access: write (needs write access)
 
-Restore a trashed article as a draft. Pass <article-id> of an article with status TRASH. Next: `aranx articles publish` or `aranx articles schedule` to put it live again. Undo: `aranx articles delete`, which cannot be undone.
+Restore a trashed article as a draft. Pass `<article-id>` of an article with status TRASH. Next: `aranx articles publish` or `aranx articles schedule` to put it live again. Undo: `aranx articles delete`, which cannot be undone.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -278,11 +278,11 @@ aranx articles schedule <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/schedule`
 - Access: write (needs write access)
 
-Schedule a local or draft article to publish on the connected CMS at a future date and time. Pass <article-id> and --scheduled-date (ISO). The CMS publishes it then. Undo: `aranx articles unschedule`, or `aranx articles reschedule` to change the time.
+Schedule a local or draft article to publish on the connected CMS at a future date and time. Pass `<article-id>` and --scheduled-date (ISO). The CMS publishes it then. Undo: `aranx articles unschedule`, or `aranx articles reschedule` to change the time.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--scheduled-date` | string | yes | UTC date and time to publish, ISO 8601, e.g. 2026-11-04T09:00:00Z |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -299,11 +299,11 @@ aranx articles seo-analysis <article-id> [flags]
 - API: `GET /v1/websites/{websiteId}/articles/{articleId}/seo-analysis`
 - Access: read
 
-Score the SEO of one article: overall score, a breakdown by area, critical issues, recommendations, and keyword occurrences. Pass <article-id>. Use it after an edit to check the result. Next: `aranx articles update` to fix the issues it names.
+Score the SEO of one article: overall score, a breakdown by area, critical issues, recommendations, and keyword occurrences. Pass `<article-id>`. Use it after an edit to check the result. Next: `aranx articles update` to fix the issues it names.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx articles sync-check`
@@ -317,11 +317,11 @@ aranx articles sync-check <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/sync/check`
 - Access: write (needs write access)
 
-Read the article from the CMS again after a fix. state is synced when Aranx imported it, paused when Aranx still cannot read part of it, or choose when the article also has Aranx edits: then run `aranx articles sync-keep-cms` or `aranx articles sync-use-aranx` (both sides changed), or `aranx articles push` (only Aranx changed). Pass <article-id>. Undo an import with `aranx articles sync-history-restore`.
+Read the article from the CMS again after a fix. state is synced when Aranx imported it, paused when Aranx still cannot read part of it, or choose when the article also has Aranx edits: then run `aranx articles sync-keep-cms` or `aranx articles sync-use-aranx` (both sides changed), or `aranx articles push` (only Aranx changed). Pass `<article-id>`. Undo an import with `aranx articles sync-history-restore`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -342,7 +342,7 @@ List the CMS sync history of one article, newest first: each push, import, confl
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--cursor` | string |  | nextCursor from the previous page |
 | `--limit` | integer |  | Checkpoints per page, 20 by default |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
@@ -359,12 +359,12 @@ aranx articles sync-history-restore <article-id> <snapshot-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/sync-history/{snapshotId}/restore`
 - Access: write (needs write access)
 
-Put back the version stored at a CMS sync checkpoint (title, body, slug, description, meta fields) and push it to the CMS. Pass <article-id>, <snapshot-id>, and current.base from `aranx articles sync-snapshot`; it fails with 409 when the article changed since. pushed is false when the push could not run; the article then keeps the version as an edit not on the CMS yet. Undo: restore the checkpoint of the version before.
+Put back the version stored at a CMS sync checkpoint (title, body, slug, description, meta fields) and push it to the CMS. Pass `<article-id>`, `<snapshot-id>`, and current.base from `aranx articles sync-snapshot`; it fails with 409 when the article changed since. pushed is false when the push could not run; the article then keeps the version as an edit not on the CMS yet. Undo: restore the checkpoint of the version before.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
-| `--snapshot-id` | string |  | Also the positional argument <snapshot-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
+| `--snapshot-id` | string |  | Also the positional argument `<snapshot-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -382,11 +382,11 @@ aranx articles sync-keep-cms <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/sync/keep-cms`
 - Access: write (needs write access)
 
-Resolve a sync conflict for the CMS: drop the Aranx edits of the article that are not on the CMS yet, and import the live CMS version. Pass <article-id>. The dropped edits stay in `aranx articles sync-history`, so `aranx articles sync-history-restore` can bring them back.
+Resolve a sync conflict for the CMS: drop the Aranx edits of the article that are not on the CMS yet, and import the live CMS version. Pass `<article-id>`. The dropped edits stay in `aranx articles sync-history`, so `aranx articles sync-history-restore` can bring them back.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -402,11 +402,11 @@ aranx articles sync-mark-checked <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/sync/mark-checked`
 - Access: write (needs write access)
 
-Clear the notice that the CMS saved a change while Aranx was writing the article. Call it after the person checked the post on the CMS. Pass <article-id>. Changes no content.
+Clear the notice that the CMS saved a change while Aranx was writing the article. Call it after the person checked the post on the CMS. Pass `<article-id>`. Changes no content.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -422,11 +422,11 @@ aranx articles sync-pause <article-id> [flags]
 - API: `GET /v1/websites/{websiteId}/articles/{articleId}/sync-pause`
 - Access: read
 
-Check whether an article's CMS sync is paused and why. Pass <article-id>. paused is true when Aranx could not import an edit made on the CMS; reason then names the cause (script, heading-in-paragraph, or unknown), the editor block, and the start of its content, and editUrl opens the post in the CMS. After the person fixes the post, run `aranx articles sync-check`.
+Check whether an article's CMS sync is paused and why. Pass `<article-id>`. paused is true when Aranx could not import an edit made on the CMS; reason then names the cause (script, heading-in-paragraph, or unknown), the editor block, and the start of its content, and editUrl opens the post in the CMS. After the person fixes the post, run `aranx articles sync-check`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx articles sync-snapshot`
@@ -440,12 +440,12 @@ aranx articles sync-snapshot <article-id> <snapshot-id> [flags]
 - API: `GET /v1/websites/{websiteId}/articles/{articleId}/sync-history/{snapshotId}`
 - Access: read
 
-Get the article version stored at one CMS sync checkpoint, next to the article now. Pass <article-id> and a <snapshot-id> from `aranx articles sync-history`. data is the stored version (title, content, slug, description, meta fields, categories). current.data is the article now, and current.base is what `aranx articles sync-history-restore` needs to put the stored version back.
+Get the article version stored at one CMS sync checkpoint, next to the article now. Pass `<article-id>` and a `<snapshot-id>` from `aranx articles sync-history`. data is the stored version (title, content, slug, description, meta fields, categories). current.data is the article now, and current.base is what `aranx articles sync-history-restore` needs to put the stored version back.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
-| `--snapshot-id` | string |  | Also the positional argument <snapshot-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
+| `--snapshot-id` | string |  | Also the positional argument `<snapshot-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx articles sync-use-aranx`
@@ -459,11 +459,11 @@ aranx articles sync-use-aranx <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/sync/use-aranx`
 - Access: write (needs write access)
 
-Resolve a sync conflict for Aranx: overwrite the CMS version with the Aranx version. Pass <article-id> and --h-seen, the hash `aranx articles cms-version` returned. A draft stays unpublished. When the CMS changed since, nothing is written and liveChanged is true. Undo: `aranx articles sync-history-restore` with the checkpoint of the CMS version.
+Resolve a sync conflict for Aranx: overwrite the CMS version with the Aranx version. Pass `<article-id>` and --h-seen, the hash `aranx articles cms-version` returned. A draft stays unpublished. When the CMS changed since, nothing is written and liveChanged is true. Undo: `aranx articles sync-history-restore` with the checkpoint of the CMS version.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--h-seen` | string | yes | The hash articles.cmsSync.live returned |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -480,11 +480,11 @@ aranx articles unpublish <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/unpublish`
 - Access: write (needs write access)
 
-Unpublish a published article on the connected CMS and keep it as a draft in Aranx. Pass <article-id>. The post leaves the live site at once. Undo: `aranx articles publish`.
+Unpublish a published article on the connected CMS and keep it as a draft in Aranx. Pass `<article-id>`. The post leaves the live site at once. Undo: `aranx articles publish`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -500,11 +500,11 @@ aranx articles unschedule <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/unschedule`
 - Access: write (needs write access)
 
-Cancel the schedule of an article and turn it back into a draft, on Aranx and on the connected CMS. Pass <article-id>. Undo: `aranx articles schedule`.
+Cancel the schedule of an article and turn it back into a draft, on Aranx and on the connected CMS. Pass `<article-id>`. Undo: `aranx articles schedule`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -520,11 +520,11 @@ aranx articles update-categories <article-id> [flags]
 - API: `PUT /v1/websites/{websiteId}/articles/{articleId}/categories`
 - Access: write (needs write access)
 
-Set the CMS categories of one article. Pass <article-id> and 1 to 3 categories {id, name, slug} from `aranx categories list`; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with `aranx articles push` if the article is live.
+Set the CMS categories of one article. Pass `<article-id>` and 1 to 3 categories {id, name, slug} from `aranx categories list`; the first is the primary category. Shopify takes one; Webflow takes as many as its field allows. Undo: set the old categories. Push with `aranx articles push` if the article is live.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -542,11 +542,11 @@ aranx articles webhook <article-id> [flags]
 - API: `POST /v1/websites/{websiteId}/articles/{articleId}/webhook`
 - Access: write (needs write access)
 
-Send an article.published webhook that asks the receiver of an API connection (a custom site) to publish the article or save it as a draft. Pass <article-id> and --requested-status. The receiver decides what it does; Aranx cannot undo it. Next: `aranx publishing webhook-deliveries` to see the result.
+Send an article.published webhook that asks the receiver of an API connection (a custom site) to publish the article or save it as a draft. Pass `<article-id>` and --requested-status. The receiver decides what it does; Aranx cannot undo it. Next: `aranx publishing webhook-deliveries` to see the result.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--article-id` | string |  | Also the positional argument <article-id>. |
+| `--article-id` | string |  | Also the positional argument `<article-id>`. |
 | `--requested-status` | string: published, draft |  |  |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -686,11 +686,11 @@ aranx business-memory remove-customer <profile-id> [flags]
 - API: `DELETE /v1/websites/{websiteId}/business-memory/customers/{profileId}`
 - Access: danger (needs write access; asks to confirm, or --yes)
 
-Remove one ideal customer profile. Pass <profile-id> and --expected-revision from `aranx business-memory get`. It is archived, so keywords keep their audience link. A website keeps at least one profile. It cannot be restored through the API; `aranx business-memory add-customer` creates a new one.
+Remove one ideal customer profile. Pass `<profile-id>` and --expected-revision from `aranx business-memory get`. It is archived, so keywords keep their audience link. A website keeps at least one profile. It cannot be restored through the API; `aranx business-memory add-customer` creates a new one.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--profile-id` | string |  | Also the positional argument <profile-id>. |
+| `--profile-id` | string |  | Also the positional argument `<profile-id>`. |
 | `--expected-revision` | integer | yes | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -747,7 +747,7 @@ Drop your value for one business memory field, so it shows the value research fo
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--field` | string: corePositioning, idealCustomerProfile, userPainPoints, productOverview, productKeyFeatures, productPricingModel, productTargetAudience, productUniqueSellingPoints, productCoverage, brandsWithSimilarNames, excludedTopics |  | Also the positional argument <field>. |
+| `--field` | string: corePositioning, idealCustomerProfile, userPainPoints, productOverview, productKeyFeatures, productPricingModel, productTargetAudience, productUniqueSellingPoints, productCoverage, brandsWithSimilarNames, excludedTopics |  | Also the positional argument `<field>`. |
 | `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -789,11 +789,11 @@ aranx business-memory update-customer <profile-id> [flags]
 - API: `PUT /v1/websites/{websiteId}/business-memory/customers/{profileId}`
 - Access: write (needs write access)
 
-Replace the fields of one ideal customer profile. Pass <profile-id> and --expected-revision from `aranx business-memory get`, and every field; regions are kept when omitted. Undo: send the old values.
+Replace the fields of one ideal customer profile. Pass `<profile-id>` and --expected-revision from `aranx business-memory get`, and every field; regions are kept when omitted. Undo: send the old values.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--profile-id` | string |  | Also the positional argument <profile-id>. |
+| `--profile-id` | string |  | Also the positional argument `<profile-id>`. |
 | `--expected-revision` | integer | yes | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--label` | string | yes |  |
 | `--description` | string | yes |  |
@@ -877,11 +877,11 @@ aranx categories update <category-id> [flags]
 - API: `PATCH /v1/websites/{websiteId}/categories/{categoryId}`
 - Access: write (needs write access)
 
-Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass <category-id> from `aranx categories list` and the fields to change. Undo: send the old values.
+Rename a blog category, or change its slug or parent, on a website connected through the Aranx API. Pass `<category-id>` from `aranx categories list` and the fields to change. Undo: send the old values.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--category-id` | integer |  | CMS category ID Also the positional argument <category-id>. |
+| `--category-id` | integer |  | CMS category ID Also the positional argument `<category-id>`. |
 | `--name` | string |  |  |
 | `--slug` | string |  |  |
 | `--parent` | integer |  | Parent category ID |
@@ -944,11 +944,11 @@ aranx competitors get <competitor-id> [flags]
 - API: `GET /v1/websites/{websiteId}/competitors/{competitorId}`
 - Access: read
 
-Get one competitor with its content research: analyzed articles, ranked keywords, and the strategies its content supports. Pass <competitor-id> from `aranx competitors list`. Use its keywords as ideas, or `aranx ideas list` for all competitors.
+Get one competitor with its content research: analyzed articles, ranked keywords, and the strategies its content supports. Pass `<competitor-id>` from `aranx competitors list`. Use its keywords as ideas, or `aranx ideas list` for all competitors.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx competitors create`
@@ -992,7 +992,7 @@ Update one competitor: pass --url and --name or --description to change. Changin
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--name` | string |  |  |
 | `--url` | string | yes |  |
@@ -1019,7 +1019,7 @@ Delete one competitor and its research. A website keeps at least 5 competitors. 
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
@@ -1059,7 +1059,7 @@ Keep your values for research fields of a competitor and drop the different valu
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--fields` | string[]: productOverview, differentiationAngle, pricingApproach, targetAudience, keyFeatures, competitiveStrengths, competitiveWeaknesses, primaryUseCases, userPainPoints | yes |  |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
@@ -1077,11 +1077,11 @@ aranx competitors research-restore <competitor-id> [flags]
 - API: `POST /v1/websites/{websiteId}/competitors/{competitorId}/research/restore`
 - Access: write (needs write access)
 
-Drop your values for research fields of a competitor, so they show what research found again. Pass <competitor-id> and --fields. Your values stay in `aranx competitors research-history`.
+Drop your values for research fields of a competitor, so they show what research found again. Pass `<competitor-id>` and --fields. Your values stay in `aranx competitors research-history`.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--expected-revision` | integer |  | Revision read with the record. The write fails with revision_conflict when someone changed it since. |
 | `--fields` | string[]: productOverview, differentiationAngle, pricingApproach, targetAudience, keyFeatures, competitiveStrengths, competitiveWeaknesses, primaryUseCases, userPainPoints | yes |  |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
@@ -1105,7 +1105,7 @@ Correct the product research of one competitor: overview, how they stand out, pr
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--competitor-id` | string |  | Also the positional argument <competitor-id>. |
+| `--competitor-id` | string |  | Also the positional argument `<competitor-id>`. |
 | `--expected-revision` | integer |  | The competitor's `revision`. The write fails with revision_conflict when it changed since. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -1219,7 +1219,7 @@ Set how often new articles use one format: OFTEN, SOMETIMES, or OFF. Pass the ca
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--format-key` | string |  | Also the positional argument <format-key>. |
+| `--format-key` | string |  | Also the positional argument `<format-key>`. |
 | `--category` | string | yes |  |
 | `--level` | string: OFTEN, SOMETIMES, OFF | yes |  |
 | `--expected-revision` | integer | yes |  |
@@ -1318,7 +1318,7 @@ Get one planned keyword: its publication day and slot, status, articleId once wr
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--keyword-id` | string |  | Also the positional argument <keyword-id>. |
+| `--keyword-id` | string |  | Also the positional argument `<keyword-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx keywords create`
@@ -1362,7 +1362,7 @@ Change a planned keyword: scheduledDate (YYYY-MM-DD, null takes it off the plan)
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--keyword-id` | string |  | Also the positional argument <keyword-id>. |
+| `--keyword-id` | string |  | Also the positional argument `<keyword-id>`. |
 | `--scheduled-date` | string |  | New publication day, YYYY-MM-DD. Takes the day's first free slot. Null takes the keyword off the plan; it keeps its steering. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
@@ -1382,11 +1382,11 @@ aranx keywords delete <keyword-id> [flags]
 - API: `DELETE /v1/websites/{websiteId}/keywords/{keywordId}`
 - Access: danger (needs write access; asks to confirm, or --yes)
 
-Remove a planned keyword and its steering from the plan. Pass <keyword-id>. This cannot be undone; plan it again with `aranx keywords create`. Fails with 409 generation_started once the article is being written or done. Keyword research fills the free slot later, so delete an off-topic AI keyword to get a new one.
+Remove a planned keyword and its steering from the plan. Pass `<keyword-id>`. This cannot be undone; plan it again with `aranx keywords create`. Fails with 409 generation_started once the article is being written or done. Keyword research fills the free slot later, so delete an off-topic AI keyword to get a new one.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--keyword-id` | string |  | Also the positional argument <keyword-id>. |
+| `--keyword-id` | string |  | Also the positional argument `<keyword-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |
 | `--yes` | boolean |  | Skip the confirmation prompt |
@@ -1403,11 +1403,11 @@ aranx keywords rename <keyword-id> [flags]
 - Access: write (needs write access)
 - Returns an ETag
 
-Replace the search phrase of a planned keyword. Pass <keyword-id>, --keyword, and optionally --format-key. The keyword becomes yours (source USER). It loses its search volume and difficulty, and a new phrase loses the research, intent, and format of the old one. They cannot be restored, so this cannot be undone. Fails with 409 keyword_exists when the phrase is already planned, and 409 generation_started once the article is being written.
+Replace the search phrase of a planned keyword. Pass `<keyword-id>`, --keyword, and optionally --format-key. The keyword becomes yours (source USER). It loses its search volume and difficulty, and a new phrase loses the research, intent, and format of the old one. They cannot be restored, so this cannot be undone. Fails with 409 keyword_exists when the phrase is already planned, and 409 generation_started once the article is being written.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--keyword-id` | string |  | Also the positional argument <keyword-id>. |
+| `--keyword-id` | string |  | Also the positional argument `<keyword-id>`. |
 | `--keyword` | string | yes | The new search phrase. |
 | `--format-key` | string |  | Article format, such as comparison or how_to. Omit: a new phrase clears the format and generation picks one; the same phrase keeps it. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
@@ -1516,7 +1516,7 @@ Read one product before you feature it: description (plain text), tags, photos, 
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--product-id` | string |  | Also the positional argument <product-id>. |
+| `--product-id` | string |  | Also the positional argument `<product-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 ### publishing
@@ -1641,11 +1641,11 @@ aranx publishing webhook-attempts <delivery-log-id> [flags]
 - API: `GET /v1/websites/{websiteId}/publishing/webhook/deliveries/{deliveryLogId}/attempts`
 - Access: read
 
-List every attempt of one webhook delivery, oldest first: the first request and each automatic retry, with status, response code, duration, and error. Pass <delivery-log-id> from `aranx publishing webhook-deliveries`. A manual resend is a new delivery and is not listed.
+List every attempt of one webhook delivery, oldest first: the first request and each automatic retry, with status, response code, duration, and error. Pass `<delivery-log-id>` from `aranx publishing webhook-deliveries`. A manual resend is a new delivery and is not listed.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--delivery-log-id` | string |  | Also the positional argument <delivery-log-id>. |
+| `--delivery-log-id` | string |  | Also the positional argument `<delivery-log-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
 #### `aranx publishing webhook-deliveries`
@@ -1679,11 +1679,11 @@ aranx publishing webhook-deliveries-resend <delivery-log-id> [flags]
 - API: `POST /v1/websites/{websiteId}/publishing/webhook/deliveries/{deliveryLogId}/resend`
 - Access: write (needs write access)
 
-Send a logged webhook delivery again, with the current article data, and return the new delivery result. Pass <delivery-log-id> from `aranx publishing webhook-deliveries`. The receiver acts on it again; Aranx cannot undo that.
+Send a logged webhook delivery again, with the current article data, and return the new delivery result. Pass `<delivery-log-id>` from `aranx publishing webhook-deliveries`. The receiver acts on it again; Aranx cannot undo that.
 
 | Flag | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--delivery-log-id` | string |  | Also the positional argument <delivery-log-id>. |
+| `--delivery-log-id` | string |  | Also the positional argument `<delivery-log-id>`. |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 | `--data` | string |  | Request body as JSON, a file, or stdin |
 | `--idempotency-key` | string |  | Idempotency-Key for this write (default: a new UUID, reused on retries) |

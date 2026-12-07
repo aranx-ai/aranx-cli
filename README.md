@@ -220,7 +220,7 @@ pnpm generate --spec ../openapi.json # from a file or another URL
 pnpm run docs                        # rewrites docs/commands.md
 ```
 
-The spec descriptions are written for MCP tools. The generator rewrites them for the help text: a tool name such as `update_keyword` becomes `aranx keywords update`, and "Pass keywordId" becomes "Pass <keyword-id>". The rules are in `scripts/generator/text.ts`.
+The spec descriptions are written for MCP tools. The generator rewrites them for the help text: a tool name such as `update_keyword` becomes `aranx keywords update`, and `Pass keywordId` becomes `Pass <keyword-id>`. The rules are in `scripts/generator/text.ts`.
 
 CI checks that the generated files match the committed spec.
 
