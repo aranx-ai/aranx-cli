@@ -73,6 +73,51 @@ describe('permission gating', () => {
     expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
   });
 
+  it('refuses a dry run with a read-only credential and says why', async () => {
+    const fetch = api({ me: meBody({ access: 'read' }) });
+    const result = await runCli(
+      ['keywords', 'create', '--keyword', 'shoes', '--dry-run', '--website', WEBSITE_A],
+      { fetch, env: KEY },
+    );
+    expect(result.code).toBe(ExitCode.permission);
+    expect(result.err).toContain('A dry run of "aranx keywords create" writes nothing');
+    expect(result.err).toContain('needs write access');
+    expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
+  });
+
+  it('refuses `aranx api` writes with a read-only credential before calling the API', async () => {
+    for (const method of ['POST', 'PATCH', 'PUT', 'DELETE']) {
+      const fetch = api({ me: meBody({ access: 'read' }) });
+      const result = await runCli(
+        ['api', method, '/v1/websites/{websiteId}/keywords', '--website', WEBSITE_A],
+        { fetch, env: KEY },
+      );
+      expect(result.code, method).toBe(ExitCode.permission);
+      expect(result.err).toContain('this credential is read-only');
+      expect(result.err).toContain('personal key with write access');
+      expect(fetch.requests.filter((request) => request.method === method)).toHaveLength(0);
+    }
+  });
+
+  it('refuses `aranx api` writes on a website the caller can only read', async () => {
+    const fetch = api();
+    const result = await runCli(
+      ['api', 'POST', `/v1/websites/${WEBSITE_B}/keywords`, '--data', '{"keyword":"x"}'],
+      { fetch, env: KEY },
+    );
+    expect(result.code).toBe(ExitCode.permission);
+    expect(calls(fetch, 'POST', '/keywords')).toHaveLength(0);
+  });
+
+  it('lets `aranx api` GET through with a read-only credential', async () => {
+    const fetch = api({ me: meBody({ access: 'read' }) });
+    const result = await runCli(['api', 'GET', `/v1/websites/${WEBSITE_A}/keywords/k1`], {
+      fetch,
+      env: KEY,
+    });
+    expect(result.code, result.err).toBe(0);
+  });
+
   it('allows reads with a read-only credential', async () => {
     const fetch = api({ me: meBody({ access: 'read' }) });
     const result = await runCli(['keywords', 'get', 'k1', '--website', WEBSITE_A], {
@@ -524,7 +569,8 @@ describe('retries', () => {
     expect(ok.code).toBe(0);
     expect(flaky.requests).toHaveLength(3);
 
-    const down = fakeFetch(() => {
+    const down = fakeFetch((request) => {
+      if (request.url.pathname === '/v1/me') return json(meBody());
       throw new TypeError('fetch failed');
     });
     const failed = await runCli(['api', 'POST', '/v1/x', '--idempotency-key', 'k'], {
@@ -532,8 +578,9 @@ describe('retries', () => {
       env: KEY,
     });
     expect(failed.code).toBe(ExitCode.generic);
-    expect(down.requests).toHaveLength(3);
-    expect(new Set(down.requests.map((request) => request.headers.get('idempotency-key')))).toEqual(
+    const posts = calls(down, 'POST', '/v1/x');
+    expect(posts).toHaveLength(3);
+    expect(new Set(posts.map((request) => request.headers.get('idempotency-key')))).toEqual(
       new Set(['k']),
     );
   });

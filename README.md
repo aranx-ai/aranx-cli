@@ -144,7 +144,7 @@ The full list of commands and flags is in [docs/commands.md](docs/commands.md). 
 - Each write sends an `Idempotency-Key`. The CLI makes a new UUID for each command and sends the same key on retries, so a retried write runs once. Set your own with `--idempotency-key`.
 - Commands that take `If-Match` have an `--if-match` flag. When the API answers 428, read the resource first and pass its ETag. A 412 means the resource changed since you read it.
 - Deletes and other dangerous operations ask for confirmation in a terminal. Without a terminal they need `--yes`.
-- When your credential is read-only, or your role on the website cannot write, the CLI stops before it calls the API. `--help` marks these commands with "needs write access".
+- When your credential is read-only, or your role on the website cannot write, the CLI stops before it calls the API. `--help` marks these commands with "needs write access". The same check covers `aranx api` with POST, PATCH, PUT, or DELETE, and dry runs: a dry run writes nothing, but the API still needs write access for it.
 - The CLI retries 429 and 503 answers that carry `Retry-After` (up to 3 tries, waits of 60 seconds at most), and network errors on requests that are safe to repeat.
 
 ## Exit codes

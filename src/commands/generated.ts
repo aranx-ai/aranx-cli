@@ -192,8 +192,12 @@ export async function runGenerated(
     ? await resolveWebsite(ctx, api, typeof flags.website === 'string' ? flags.website : undefined)
     : undefined;
   const name = `${command.group} ${command.action}`;
-  await checkWriteAccess(ctx, api, command.access, website?.id, name);
   const request = await prepareRequest(ctx, command, flags, positionals, website?.id);
+  await checkWriteAccess(ctx, api, command.access, {
+    commandName: name,
+    websiteId: website?.id,
+    dryRun: isDryRun(request.body),
+  });
 
   if (command.access === 'danger') {
     await confirmDanger(
@@ -240,4 +244,11 @@ function pageFlag(command: CommandDef): string | undefined {
   if (!pagination) return undefined;
   const name = pagination.style === 'cursor' ? pagination.cursorParam : pagination.pageParam;
   return command.params.find((param) => param.in === 'query' && param.name === name)?.flag;
+}
+
+/** The body asks the API for a dry run (`dryRun: true`). */
+export function isDryRun(body: unknown): boolean {
+  return (
+    body !== null && typeof body === 'object' && (body as { dryRun?: unknown }).dryRun === true
+  );
 }

@@ -6,8 +6,9 @@ import type { Context } from '../core/context.ts';
 import { ExitCode, UsageError } from '../core/errors.ts';
 import type { QueryValue } from '../core/http.ts';
 import { printNdjson, printResult } from '../core/output.ts';
-import { findWebsite, resolveWebsite } from '../core/website.ts';
+import { checkWriteAccess, findWebsite, resolveWebsite } from '../core/website.ts';
 import { COMMON_COMMAND_FLAGS } from './flags.ts';
+import { isDryRun } from './generated.ts';
 
 // ---------------------------------------------------------------------------------------------
 // aranx websites use
@@ -171,15 +172,26 @@ export async function runApi(ctx: Context, argv: string[]): Promise<number> {
 
   const api = await createApi(ctx);
   let path = rawPath;
+  let websiteId: string | undefined;
   if (path.includes('{websiteId}')) {
     const website = await resolveWebsite(
       ctx,
       api,
       typeof flags.website === 'string' ? flags.website : undefined,
     );
+    websiteId = website.id;
     path = path.replaceAll('{websiteId}', encodeURIComponent(website.id));
+  } else {
+    const literal = /^\/v1\/websites\/([^/?#]+)/.exec(path)?.[1];
+    if (literal) websiteId = decodeURIComponent(literal);
   }
   const body = typeof flags.data === 'string' ? await readDataArg(flags.data, ctx.io) : undefined;
+  // Every operation that is not a GET changes data, so a read-only credential gets 403.
+  await checkWriteAccess(ctx, api, method === 'GET' ? 'read' : 'write', {
+    commandName: `api ${method} ${rawPath}`,
+    websiteId,
+    dryRun: isDryRun(body),
+  });
   const request = {
     method,
     path,
