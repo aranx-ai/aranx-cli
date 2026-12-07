@@ -15,6 +15,7 @@ import {
 import { HTTP_METHODS, isResourceOperation } from './filter.ts';
 import { deriveAction, groupFromTag, kebab, scopedSegments } from './naming.ts';
 import { deref, inlineRefs, isObject, type JsonObject } from './refs.ts';
+import { rewriteForCli } from './text.ts';
 
 /** Flags every command has. A parameter or body field with the same name gets a prefix. */
 export const RESERVED_FLAGS = new Set([
@@ -477,6 +478,7 @@ export function buildCommands(
       return def;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+  rewriteForCli(commands, groups);
   return { commands, groups };
 }
 
