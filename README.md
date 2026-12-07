@@ -165,24 +165,24 @@ The full list of commands and flags is in [docs/commands.md](docs/commands.md). 
 
 ## Configuration
 
-| Variable                | Use                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| `ARANX_API_KEY`         | Personal key. Wins over stored credentials.                                  |
-| `ARANX_API_URL`         | API base URL. Default `https://api.aranx.com`. Same as `--api-url`.          |
-| `ARANX_PROFILE`         | Profile name. Default `default`. Same as `--profile`.                        |
-| `ARANX_WEBSITE`         | Website ID, URL, or name, after the profile default.                         |
-| `ARANX_CONFIG_DIR`      | Config directory.                                                            |
-| `ARANX_OAUTH_CLIENT_ID` | An https client ID metadata document URL. Skips dynamic client registration. |
-| `NO_COLOR`              | Turns off color.                                                             |
+| Variable                | Use                                                                  |
+| ----------------------- | -------------------------------------------------------------------- |
+| `ARANX_API_KEY`         | Personal key. Wins over stored credentials.                          |
+| `ARANX_API_URL`         | API base URL. Default `https://api.aranx.com`. Same as `--api-url`.  |
+| `ARANX_PROFILE`         | Profile name. Default `default`. Same as `--profile`.                |
+| `ARANX_WEBSITE`         | Website ID, URL, or name, after the profile default.                 |
+| `ARANX_CONFIG_DIR`      | Config directory.                                                    |
+| `ARANX_OAUTH_CLIENT_ID` | An https client ID metadata document URL, in place of the CLI's own. |
+| `NO_COLOR`              | Turns off color.                                                     |
 
 Files live in `$XDG_CONFIG_HOME/aranx`, or `~/.config/aranx` when `XDG_CONFIG_HOME` is not set (`%APPDATA%\aranx` on Windows):
 
-| File                         | Content                                           |
-| ---------------------------- | ------------------------------------------------- |
-| `config.json`                | Per profile: API URL and default website          |
-| `credentials/<profile>.json` | The personal key or the OAuth tokens of a profile |
-| `oauth-clients.json`         | The OAuth client the CLI registered, per server   |
-| `cache/me-<profile>.json`    | The last `/v1/me` answer, kept for one minute     |
+| File                         | Content                                                         |
+| ---------------------------- | --------------------------------------------------------------- |
+| `config.json`                | Per profile: API URL and default website                        |
+| `credentials/<profile>.json` | The personal key or the OAuth tokens of a profile               |
+| `oauth-clients.json`         | The OAuth client the CLI registered, per server (fallback only) |
+| `cache/me-<profile>.json`    | The last `/v1/me` answer, kept for one minute                   |
 
 The directories have mode 0700 and the files 0600. Credentials are stored in these files, not in the OS keychain.
 
