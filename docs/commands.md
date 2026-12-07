@@ -1840,6 +1840,28 @@ Get the visibility of a website over range (preset days, or from and to days): G
 | `--range` | string |  |  |
 | `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
 
+#### `aranx seo visibility-keywords`
+
+List ranked keywords.
+
+```
+aranx seo visibility-keywords [flags]
+```
+
+- API: `GET /v1/websites/{websiteId}/seo/visibility/keywords`
+- Access: read
+- Pages: cursor (`--cursor`, `--limit`, `--all`)
+
+List the Google keywords a website ranks for in positions 1 to 50, most searched first, a page at a time, with position, monthly searches, and the ranking page. These are the keywords behind the position groups of `aranx seo visibility`, read weekly. position picks a group: top3 (1-3), top10 (4-10), top50 (11-50). status is pending before the first read. complete is false when the list stops at the 500 most searched.
+
+| Flag | Type | Required | Description |
+| --- | --- | --- | --- |
+| `--limit` | integer |  | Items per page, 1 to 100. Default: 25. |
+| `--cursor` | string |  | The nextCursor of the previous page. Omit for page one. |
+| `--position` | string: all, top3, top10, top50 |  | The chart group: top3 is positions 1 to 3, top10 is 4 to 10, top50 is 11 to 50. Default: "all". |
+| `--website` | string |  | Website to act on (default: `aranx websites use`, ARANX_WEBSITE, or your only website) |
+| `--all` | boolean |  | Follow every page |
+
 ### websites
 
 #### `aranx websites list`
