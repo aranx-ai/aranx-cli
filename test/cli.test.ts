@@ -635,6 +635,30 @@ describe('help and completion', () => {
   });
 });
 
+describe('whoami', () => {
+  it('shows the organization name from /v1/me, not an owner email or an ID', async () => {
+    const me = meBody();
+    me.websites[1]!.organizationName = 'owner@example.com';
+    const named = await runCli(['whoami'], {
+      fetch: api({ me }),
+      env: { ...KEY, NO_COLOR: '1' },
+      io: makeIo({ tty: true }),
+    });
+    expect(named.code, named.err).toBe(0);
+    expect(named.out).toMatch(/^organization\s+Example$/m);
+    expect(named.out).not.toContain('owner@example.com');
+
+    const unnamed = { ...me, organization: { id: 'org_1', companyName: null } };
+    const result = await runCli(['whoami'], {
+      fetch: api({ me: unnamed as unknown as ReturnType<typeof meBody> }),
+      env: { ...KEY, NO_COLOR: '1' },
+      io: makeIo({ tty: true }),
+    });
+    expect(result.out).toMatch(/^organization\s+-$/m);
+    expect(result.out).not.toContain('org_1');
+  });
+});
+
 describe('website commands', () => {
   it('takes the website as the argument of `websites get`', async () => {
     const fetch = api({
