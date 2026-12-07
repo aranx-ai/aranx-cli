@@ -9,6 +9,11 @@ import type { OAuthCredential } from './store.ts';
 
 export const CLIENT_NAME = 'Aranx CLI';
 export const CLIENT_URI = 'https://github.com/aranx-ai/aranx-cli';
+/**
+ * The CLI's client ID metadata document (docs/oauth-client-metadata.json, served by GitHub
+ * Pages). Its URL is the client_id, so the consent page can name the CLI without a registration.
+ */
+export const CIMD_CLIENT_ID = 'https://aranx-ai.github.io/aranx-cli/oauth-client-metadata.json';
 /** Registered redirect URI. The server accepts any port on 127.0.0.1 for it (RFC 8252). */
 export const REGISTERED_REDIRECT_URI = 'http://127.0.0.1/callback';
 export const SCOPE_READ = 'aranx.read';
@@ -229,17 +234,32 @@ export interface ClientChoice {
   kind: 'cimd' | 'dcr';
 }
 
-/** ARANX_OAUTH_CLIENT_ID, else a stored registration that still works, else a new one. */
+/**
+ * Whether /oauth/authorize accepts a client: it redirects to the consent page, or answers an
+ * error page that never reaches the CLI (a refused metadata document, an unknown client). The
+ * CLI asks before it opens the browser, so a refused client can fall back to registration.
+ */
+export async function authorizeAccepts(ctx: Context, url: string): Promise<boolean> {
+  const { status } = await fetchJson(ctx, url, { method: 'GET' });
+  if (status >= 300 && status < 400) return true;
+  debugLog(ctx, `the authorization endpoint refused the client (HTTP ${status})`);
+  return false;
+}
+
+/**
+ * ARANX_OAUTH_CLIENT_ID, else the CLI's metadata document when the server supports them and
+ * accepts it, else a stored registration that still works, else a new one.
+ */
 export async function chooseClient(
   ctx: Context,
   meta: AuthServerMetadata,
-  options: { forceNew?: boolean } = {},
+  options: { forceNew?: boolean; authorizeUrl?: (clientId: string) => string } = {},
 ): Promise<ClientChoice> {
-  const cimd = ctx.env.ARANX_OAUTH_CLIENT_ID;
-  if (cimd) {
+  const override = ctx.env.ARANX_OAUTH_CLIENT_ID;
+  if (override) {
     let url: URL;
     try {
-      url = new URL(cimd);
+      url = new URL(override);
     } catch {
       throw new UsageError('ARANX_OAUTH_CLIENT_ID must be an https URL.');
     }
@@ -248,7 +268,14 @@ export async function chooseClient(
     if (meta.client_id_metadata_document_supported === false) {
       throw new CliError('The authorization server does not accept client ID metadata documents.');
     }
-    return { clientId: cimd, kind: 'cimd' };
+    return { clientId: override, kind: 'cimd' };
+  }
+  if (
+    !options.forceNew &&
+    meta.client_id_metadata_document_supported === true &&
+    (!options.authorizeUrl || (await authorizeAccepts(ctx, options.authorizeUrl(CIMD_CLIENT_ID))))
+  ) {
+    return { clientId: CIMD_CLIENT_ID, kind: 'cimd' };
   }
   const stored = options.forceNew ? undefined : await ctx.clients.get(meta.issuer);
   if (stored) {
@@ -416,7 +443,6 @@ export async function oauthLogin(
   const resource = resourceFor(ctx.apiUrl);
 
   for (let attempt = 0; ; attempt++) {
-    const client = await chooseClient(ctx, meta, { forceNew: attempt > 0 });
     const pkce = createPkce();
     const state = randomState();
     const loopback = await startLoopback({
@@ -425,16 +451,20 @@ export async function oauthLogin(
       requireIss: meta.authorization_response_iss_parameter_supported === true,
       timeoutMs: options.timeoutMs,
     });
-    let code: string;
-    try {
-      const url = buildAuthorizeUrl(meta, {
-        clientId: client.clientId,
+    const authorizeUrl = (clientId: string) =>
+      buildAuthorizeUrl(meta, {
+        clientId,
         redirectUri: loopback.redirectUri,
         challenge: pkce.challenge,
         state,
         scope,
         resource,
       });
+    let client: ClientChoice;
+    let code: string;
+    try {
+      client = await chooseClient(ctx, meta, { forceNew: attempt > 0, authorizeUrl });
+      const url = authorizeUrl(client.clientId);
       ctx.io.stderr.write(`Open this URL in a browser to log in:\n\n  ${url}\n\n`);
       if (!options.noBrowser) {
         const opened = await ctx.io.openBrowser(url);

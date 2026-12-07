@@ -1,7 +1,8 @@
 {
-  "client_id": "https://aranx-ai.github.io/cli/oauth-client-metadata.json",
+  "client_id": "https://aranx-ai.github.io/aranx-cli/oauth-client-metadata.json",
   "client_name": "Aranx CLI",
   "client_uri": "https://github.com/aranx-ai/aranx-cli",
+  "logo_uri": "https://aranx.com/images/favicons/apple-touch-icon.png",
   "redirect_uris": ["http://127.0.0.1/callback"],
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],

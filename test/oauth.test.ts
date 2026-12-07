@@ -5,7 +5,14 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resolveCredentials } from '../src/core/auth.ts';
 import { AuthError, ExitCode } from '../src/core/errors.ts';
-import { OAuthError, oauthLogin, refreshCredential } from '../src/core/oauth.ts';
+import {
+  CIMD_CLIENT_ID,
+  OAuthError,
+  oauthLogin,
+  REGISTERED_REDIRECT_URI,
+  refreshCredential,
+  revokeCredential,
+} from '../src/core/oauth.ts';
 import type { OAuthCredential } from '../src/core/store.ts';
 import { makeIo, meBody, runCli, tempDir, testContext } from './helpers.ts';
 
@@ -25,6 +32,10 @@ interface FakeServer {
   /** Next answer of the token endpoint, overriding the normal one once. */
   failNextToken?: { status: number; error: string };
   issuerOverride?: string;
+  /** The metadata omits client_id_metadata_document_supported, as an older server does. */
+  noCimd?: boolean;
+  /** /oauth/authorize refuses metadata document client IDs. */
+  refuseCimd?: boolean;
 }
 
 function body(req: IncomingMessage): Promise<string> {
@@ -57,7 +68,8 @@ async function startServer(): Promise<FakeServer> {
     refresh: new Map(),
     grants: new Map(),
   };
-  const known = (client: string) => state.clients.has(client) || client.startsWith('https://');
+  const known = (client: string) =>
+    state.clients.has(client) || (!state.refuseCimd && client.startsWith('https://'));
   const send = (
     res: import('node:http').ServerResponse,
     status: number,
@@ -95,7 +107,7 @@ async function startServer(): Promise<FakeServer> {
         code_challenge_methods_supported: ['S256'],
         token_endpoint_auth_methods_supported: ['none'],
         authorization_response_iss_parameter_supported: true,
-        client_id_metadata_document_supported: true,
+        ...(!state.noCimd && { client_id_metadata_document_supported: true }),
       });
     }
     if (url.pathname === '/oauth/register' && req.method === 'POST') {
@@ -257,8 +269,9 @@ describe('OAuth login', () => {
   it('runs the code flow with PKCE, state, iss, and the /v1 resource', async () => {
     const ctx = await ctxFor();
     const credential = await oauthLogin(ctx);
-    expect(server.registrations).toBe(1);
+    expect(server.registrations).toBe(0);
     const params = server.authorizeParams.at(-1)!;
+    expect(params.get('client_id')).toBe(CIMD_CLIENT_ID);
     expect(params.get('resource')).toBe(`${server.base}/v1`);
     expect(params.get('scope')).toBe('aranx.read aranx.write');
     expect(params.get('code_challenge_method')).toBe('S256');
@@ -267,7 +280,11 @@ describe('OAuth login', () => {
     expect(params.get('redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/callback$/);
     expect(server.tokenForms.at(-1)!.get('resource')).toBe(`${server.base}/v1`);
 
-    expect(credential).toMatchObject({ type: 'oauth', clientId: 'client_1', issuer: server.base });
+    expect(credential).toMatchObject({
+      type: 'oauth',
+      clientId: CIMD_CLIENT_ID,
+      issuer: server.base,
+    });
     const stored = await ctx.credentials.read('default');
     expect(stored).toEqual(credential);
     const file = await stat(ctx.credentials.fileFor('default'));
@@ -299,6 +316,7 @@ describe('OAuth login', () => {
   });
 
   it('registers again when the stored client is unknown (invalid_client)', async () => {
+    server.noCimd = true;
     const ctx = await ctxFor();
     await ctx.clients.set(server.base, {
       clientId: 'deleted_client',
@@ -312,14 +330,51 @@ describe('OAuth login', () => {
   });
 
   it('reuses a stored client that still works', async () => {
+    server.noCimd = true;
     const dir = await tempDir();
     await oauthLogin(await ctxFor({ dir }));
     await oauthLogin(await ctxFor({ dir }));
     expect(server.registrations).toBe(1);
   });
 
+  it('registers a client when the server does not list metadata document support', async () => {
+    server.noCimd = true;
+    const credential = await oauthLogin(await ctxFor());
+    expect(server.registrations).toBe(1);
+    expect(credential.clientId).toBe('client_1');
+    expect(server.authorizeParams.every((p) => p.get('client_id') === 'client_1')).toBe(true);
+  });
+
+  it('falls back to registration when /oauth/authorize refuses the metadata document', async () => {
+    server.refuseCimd = true;
+    const ctx = await ctxFor();
+    const credential = await oauthLogin(ctx);
+    expect(server.registrations).toBe(1);
+    expect(credential.clientId).toBe('client_1');
+    expect(server.authorizeParams.map((p) => p.get('client_id'))).toEqual([
+      CIMD_CLIENT_ID,
+      'client_1',
+    ]);
+    expect(ctx.io.err()).not.toContain(CIMD_CLIENT_ID);
+  });
+
+  it('keeps the client of a login made by registration for refresh and revoke', async () => {
+    server.noCimd = true;
+    const dir = await tempDir();
+    await oauthLogin(await ctxFor({ dir }));
+    server.noCimd = false;
+    const ctx = await ctxFor({ dir });
+    const stored = (await ctx.credentials.read('default')) as OAuthCredential;
+    await ctx.credentials.write('default', { ...stored, expiresAt: Date.now() - 1000 });
+    const refreshed = await refreshCredential(ctx);
+    expect(refreshed.clientId).toBe('client_1');
+    expect(server.tokenForms.at(-1)!.get('client_id')).toBe('client_1');
+    expect(await revokeCredential(ctx, refreshed)).toBe(true);
+    expect(server.revoked).toEqual([refreshed.refreshToken]);
+  });
+
   it('uses ARANX_OAUTH_CLIENT_ID without registration', async () => {
-    const cimd = 'https://aranx-ai.github.io/cli/oauth-client-metadata.json';
+    const cimd = 'https://example.com/oauth/client.json';
     const ctx = await ctxFor({ env: { ARANX_OAUTH_CLIENT_ID: cimd } });
     const credential = await oauthLogin(ctx);
     expect(server.registrations).toBe(0);
@@ -369,6 +424,23 @@ describe('OAuth login', () => {
       fetch: globalThis.fetch,
     });
     expect(after.code).toBe(ExitCode.auth);
+  });
+});
+
+describe('Client ID metadata document', () => {
+  it('matches the client the CLI sends', async () => {
+    const document = JSON.parse(
+      await readFile(join(import.meta.dirname, '../docs/oauth-client-metadata.json'), 'utf8'),
+    );
+    expect(document).toMatchObject({
+      client_id: CIMD_CLIENT_ID,
+      client_name: 'Aranx CLI',
+      redirect_uris: [REGISTERED_REDIRECT_URI],
+      grant_types: ['authorization_code', 'refresh_token'],
+      response_types: ['code'],
+      token_endpoint_auth_method: 'none',
+    });
+    expect(new URL(document.logo_uri).protocol).toBe('https:');
   });
 });
 

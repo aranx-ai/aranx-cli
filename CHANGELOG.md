@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- `aranx login` uses the CLI's client ID metadata document (`https://aranx-ai.github.io/aranx-cli/oauth-client-metadata.json`) as its OAuth client ID, so the consent page names "Aranx CLI". It registers a client (RFC 7591) only when the server does not support these documents or refuses this one. Logins made with a registered client keep it for refresh and logout.
+
 ### Fixed
 
 - `aranx api` refuses POST, PATCH, PUT, and DELETE on a read-only login before the request, with exit code 4, like other write commands.
