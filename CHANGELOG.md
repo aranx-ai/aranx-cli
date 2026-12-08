@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2026-12-08
+
 ### Changed
 
 - The README, which is the npm page, explains what Aranx does with the commands for each step, and adds a quick start, recipes, AI agent setup, troubleshooting, a FAQ, and a generated command index. Development notes moved to `CONTRIBUTING.md`.

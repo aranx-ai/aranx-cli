@@ -1,6 +1,6 @@
 {
   "name": "@aranx/cli",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Official CLI for Aranx, the AI SEO and GEO agency: plan keywords, publish SEO articles to WordPress, Shopify, Webflow, or Wix, and track Google and AI search traffic.",
   "license": "MIT",
   "type": "module",
