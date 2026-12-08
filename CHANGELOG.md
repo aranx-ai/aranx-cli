@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
+- The README, which is the npm page, explains what Aranx does with the commands for each step, and adds a quick start, recipes, AI agent setup, troubleshooting, a FAQ, and a generated command index. Development notes moved to `CONTRIBUTING.md`.
+- The npm description and keywords describe Aranx, and the homepage is aranx.com.
 - The release workflow points `latest` at a new prerelease while no stable version exists, so `npm install @aranx/cli` installs the newest beta.
 
 ## [0.1.0-beta.2] - 2026-12-08

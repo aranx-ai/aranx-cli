@@ -30,11 +30,11 @@ jobs:
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet -- spec src/generated docs/commands.md; then
+          if git diff --quiet -- spec src/generated docs/commands.md README.md; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            git diff --stat -- spec src/generated docs/commands.md
+            git diff --stat -- spec src/generated docs/commands.md README.md
           fi
       - name: Test the new commands
         id: test
@@ -56,7 +56,7 @@ jobs:
             echo "To update: \`pnpm generate && pnpm run docs\`, rename any command that reads badly in src/overrides.ts, then open a pull request."
             echo
             echo '```'
-            git diff --stat -- spec src/generated docs/commands.md
+            git diff --stat -- spec src/generated docs/commands.md README.md
             echo '```'
             echo
             echo '<details><summary>docs/commands.md diff</summary>'
