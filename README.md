@@ -249,7 +249,7 @@ Development dependencies:
 
 ### Release
 
-Set the version in `package.json` and `CHANGELOG.md`, commit, and push a tag `v<version>`. The release workflow tests, builds, publishes to npm with provenance, and creates a GitHub release. A version with a hyphen, such as `0.2.0-beta.1`, goes to the `beta` dist-tag and a GitHub prerelease. Other versions go to `latest`.
+Set the version in `package.json` and `CHANGELOG.md`, commit, and push a tag `v<version>`. The release workflow tests, builds, publishes to npm with provenance, and creates a GitHub release. A version with a hyphen, such as `0.2.0-beta.1`, goes to the `beta` dist-tag and a GitHub prerelease. While no stable version exists, the workflow also points `latest` at the newest prerelease, so `npm install @aranx/cli` gets it. Other versions go to `latest`.
 
 ## License
 

@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- The release workflow points `latest` at a new prerelease while no stable version exists, so `npm install @aranx/cli` installs the newest beta.
+
 ## [0.1.0-beta.2] - 2026-12-08
 
 ### Added
