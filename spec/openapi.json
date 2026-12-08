@@ -25229,7 +25229,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "Google keywords by position per month, a DataForSEO estimate read weekly. Null before the first read."
+                      "description": "Google keywords by position per month, an estimate read weekly. Null before the first read."
                     },
                     "canEdit": {
                       "type": "boolean",
@@ -25244,6 +25244,280 @@
                     "ai",
                     "keywords",
                     "canEdit"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed: bad JSON, cursor, or path.",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_).",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your role or the key caps do not allow it (`forbidden`, `key_read_only`).",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not readable by this key.",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body.",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Wait for Retry-After seconds.",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/websites/{websiteId}/seo/visibility/keywords": {
+      "get": {
+        "operationId": "visibilityKeywordsList",
+        "summary": "List ranked keywords",
+        "description": "List the Google keywords a website ranks for in positions 1 to 50, most searched first, a page at a time, with position, monthly searches, and the ranking page. These are the keywords behind the position groups of get_visibility, read weekly. position picks a group: top3 (1-3), top10 (4-10), top50 (11-50). status is pending before the first read. complete is false when the list stops at the 500 most searched.",
+        "tags": [
+          "Website seo"
+        ],
+        "x-operation": "public.visibility.keywords.list",
+        "x-access": "read",
+        "x-mcp-tool": "list_ranked_keywords",
+        "x-pagination": {
+          "style": "cursor",
+          "cursorParam": "cursor",
+          "limitParam": "limit",
+          "nextCursorField": "nextCursor",
+          "hasMoreField": "hasMore",
+          "itemsField": "data"
+        },
+        "security": [
+          {
+            "personalKey": []
+          },
+          {
+            "oauth2": [
+              "aranx.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "websiteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The nextCursor of the previous page. Omit for page one.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": false,
+            "description": "The chart group: top3 is positions 1 to 3, top10 is 4 to 10, top50 is 11 to 50.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "top3",
+                "top10",
+                "top50"
+              ],
+              "default": "all"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "Request-Id": {
+                "$ref": "#/components/headers/Request-Id"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "keyword": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "description": "Google position, 1 to 50."
+                          },
+                          "searchVolume": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Google searches a month. Null when unknown."
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The page that ranks."
+                          }
+                        },
+                        "required": [
+                          "keyword",
+                          "position",
+                          "searchVolume",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Pass it as cursor to get the next page."
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "pending"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The last weekly read. Null while pending."
+                    },
+                    "complete": {
+                      "type": "boolean",
+                      "description": "False when the list stops at the 500 most searched keywords, so less searched ones are missing."
+                    },
+                    "totalCount": {
+                      "type": "integer",
+                      "description": "Keywords the website ranks for in positions 1 to 50, all groups, including the ones a list that stops at 500 leaves out."
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor",
+                    "hasMore",
+                    "status",
+                    "checkedAt",
+                    "complete",
+                    "totalCount"
                   ],
                   "additionalProperties": false
                 }

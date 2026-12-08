@@ -1632,6 +1632,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/websites/{websiteId}/seo/visibility/keywords": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List ranked keywords
+         * @description List the Google keywords a website ranks for in positions 1 to 50, most searched first, a page at a time, with position, monthly searches, and the ranking page. These are the keywords behind the position groups of get_visibility, read weekly. position picks a group: top3 (1-3), top10 (4-10), top50 (11-50). status is pending before the first read. complete is false when the list stops at the 500 most searched.
+         */
+        get: operations["visibilityKeywordsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13498,7 +13518,7 @@ export interface operations {
                              */
                             status: "disconnected" | "setup" | "error" | "unavailable";
                         };
-                        /** @description Google keywords by position per month, a DataForSEO estimate read weekly. Null before the first read. */
+                        /** @description Google keywords by position per month, an estimate read weekly. Null before the first read. */
                         keywords: {
                             /** Format: date-time */
                             checkedAt: string;
@@ -13532,6 +13552,118 @@ export interface operations {
                             /** @description A day, YYYY-MM-DD. */
                             to: string;
                         };
+                    };
+                };
+            };
+            /** @description The request is malformed: bad JSON, cursor, or path. */
+            400: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No credential, or the key or token is invalid, expired, revoked, issued for the MCP server, or a CMS key (arx_sk_). */
+            401: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role or the key caps do not allow it (`forbidden`, `key_read_only`). */
+            403: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found, or not readable by this key. */
+            404: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid input (`errors` lists the fields), or an Idempotency-Key reused with another body. */
+            422: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Rate limited. Wait for Retry-After seconds. */
+            429: {
+                headers: {
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    visibilityKeywordsList: {
+        parameters: {
+            query?: {
+                /** @description The nextCursor of the previous page. Omit for page one. */
+                cursor?: string;
+                /** @description Items per page, 1 to 100. */
+                limit?: number;
+                /** @description The chart group: top3 is positions 1 to 3, top10 is 4 to 10, top50 is 11 to 50. */
+                position?: "all" | "top3" | "top10" | "top50";
+            };
+            header?: never;
+            path: {
+                websiteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    "RateLimit-Policy": components["headers"]["RateLimit-Policy"];
+                    "Request-Id": components["headers"]["Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The last weekly read. Null while pending. */
+                        checkedAt: string | null;
+                        /** @description False when the list stops at the 500 most searched keywords, so less searched ones are missing. */
+                        complete: boolean;
+                        data: {
+                            keyword: string;
+                            /** @description Google position, 1 to 50. */
+                            position: number;
+                            /** @description Google searches a month. Null when unknown. */
+                            searchVolume: number | null;
+                            /** @description The page that ranks. */
+                            url: string | null;
+                        }[];
+                        hasMore: boolean;
+                        /** @description Pass it as cursor to get the next page. */
+                        nextCursor: string | null;
+                        /** @enum {string} */
+                        status: "ready" | "pending";
+                        /** @description Keywords the website ranks for in positions 1 to 50, all groups, including the ones a list that stops at 500 leaves out. */
+                        totalCount: number;
                     };
                 };
             };

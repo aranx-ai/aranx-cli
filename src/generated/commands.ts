@@ -5034,6 +5034,65 @@ export const commands: readonly CommandDef[] = [
     "mcpTool": "get_visibility"
   },
   {
+    "operationId": "visibilityKeywordsList",
+    "group": "seo",
+    "action": "visibility-keywords",
+    "method": "GET",
+    "path": "/v1/websites/{websiteId}/seo/visibility/keywords",
+    "summary": "List ranked keywords",
+    "description": "List the Google keywords a website ranks for in positions 1 to 50, most searched first, a page at a time, with position, monthly searches, and the ranking page. These are the keywords behind the position groups of `aranx seo visibility`, read weekly. position picks a group: top3 (1-3), top10 (4-10), top50 (11-50). status is pending before the first read. complete is false when the list stops at the 500 most searched.",
+    "access": "read",
+    "websiteScoped": true,
+    "positionals": [],
+    "params": [
+      {
+        "name": "limit",
+        "in": "query",
+        "flag": "limit",
+        "required": false,
+        "type": "integer",
+        "description": "Items per page, 1 to 100.",
+        "default": 25
+      },
+      {
+        "name": "cursor",
+        "in": "query",
+        "flag": "cursor",
+        "required": false,
+        "type": "string",
+        "description": "The nextCursor of the previous page. Omit for page one."
+      },
+      {
+        "name": "position",
+        "in": "query",
+        "flag": "position",
+        "required": false,
+        "type": "string",
+        "enum": [
+          "all",
+          "top3",
+          "top10",
+          "top50"
+        ],
+        "description": "The chart group: top3 is positions 1 to 3, top10 is 4 to 10, top50 is 11 to 50.",
+        "default": "all"
+      }
+    ],
+    "ifMatch": false,
+    "idempotencyKey": false,
+    "etag": false,
+    "pagination": {
+      "style": "cursor",
+      "cursorParam": "cursor",
+      "limitParam": "limit",
+      "nextCursorField": "nextCursor",
+      "hasMoreField": "hasMore",
+      "itemsField": "data"
+    },
+    "operation": "public.visibility.keywords.list",
+    "mcpTool": "list_ranked_keywords"
+  },
+  {
     "operationId": "websitesList",
     "group": "websites",
     "action": "list",

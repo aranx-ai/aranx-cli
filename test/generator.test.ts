@@ -283,8 +283,9 @@ describe('pagination detection', () => {
   it('finds every paged list in the current spec', () => {
     const { commands } = buildCommands(current);
     const paged = commands.filter((command) => command.pagination);
-    expect(paged).toHaveLength(9);
+    expect(paged).toHaveLength(10);
     expect(find(commands, 'keywordsList').pagination).toEqual(CURSOR);
+    expect(find(commands, 'visibilityKeywordsList').pagination).toEqual(CURSOR);
     expect(find(commands, 'websitesList').pagination).toEqual(CURSOR);
     expect(find(commands, 'publishingWebhookDeliveriesList').pagination).toMatchObject({
       style: 'page',
