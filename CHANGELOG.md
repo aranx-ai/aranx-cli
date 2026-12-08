@@ -4,8 +4,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-08
+
 ### Changed
 
+- The bundled OpenAPI spec matches docs.aranx.com: `seo backlinks` returns `failed` and `status: failed`, four read commands document their 409 answers, `competitors create` drops `--expected-revision`, and category IDs accept a number or a digit string.
 - `aranx login` uses the CLI's client ID metadata document (`https://aranx-ai.github.io/aranx-cli/oauth-client-metadata.json`) as its OAuth client ID, so the consent page names "Aranx CLI". It registers a client (RFC 7591) only when the server does not support these documents or refuses this one. Logins made with a registered client keep it for refresh and logout.
 
 ### Fixed
