@@ -1,7 +1,7 @@
 {
   "name": "@aranx/cli",
   "version": "0.1.0-beta.2",
-  "description": "Command-line client for the Aranx API",
+  "description": "Official CLI for Aranx, the AI SEO and GEO agency: plan keywords, publish SEO articles to WordPress, Shopify, Webflow, or Wix, and track Google and AI search traffic.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -19,7 +19,7 @@
     "type": "git",
     "url": "git+https://github.com/aranx-ai/aranx-cli.git"
   },
-  "homepage": "https://github.com/aranx-ai/aranx-cli#readme",
+  "homepage": "https://aranx.com",
   "bugs": {
     "url": "https://github.com/aranx-ai/aranx-cli/issues"
   },
@@ -27,12 +27,28 @@
     "aranx",
     "cli",
     "seo",
+    "seo-automation",
+    "seo-tools",
+    "geo",
+    "ai-search",
     "blog",
+    "blog-automation",
+    "content-marketing",
+    "ai-writer",
+    "keyword-research",
+    "rank-tracking",
+    "search-console",
+    "wordpress",
+    "shopify",
+    "webflow",
+    "wix",
+    "mcp",
+    "ai-agent",
     "openapi"
   ],
   "scripts": {
     "generate": "tsx scripts/generate.ts",
-    "generate:check": "tsx scripts/generate.ts --spec spec/openapi.json && tsx scripts/docs.ts && git diff --exit-code -- spec src/generated docs/commands.md",
+    "generate:check": "tsx scripts/generate.ts --spec spec/openapi.json && tsx scripts/docs.ts && git diff --exit-code -- spec src/generated docs/commands.md README.md",
     "docs": "tsx scripts/docs.ts",
     "build": "tsup",
     "dev": "tsx src/main.ts",

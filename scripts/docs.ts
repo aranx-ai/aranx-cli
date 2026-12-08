@@ -1,8 +1,9 @@
 /**
- * Writes docs/commands.md, the command reference, from the generated command table.
+ * Writes docs/commands.md, the command reference, and the command index in README.md from the
+ * generated command table.
  * Usage: pnpm run docs
  */
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commandFlags, dataOnlyFields, usageLine } from '../src/commands/flags.ts';
@@ -115,3 +116,42 @@ for (const group of groups) {
 
 await writeFile(resolve(root, 'docs/commands.md'), `${lines.join('\n').trimEnd()}\n`);
 process.stdout.write(`Wrote docs/commands.md (${commands.length} commands)\n`);
+
+/**
+ * The README is the npm page, where relative links do not resolve, so the index links to
+ * docs/commands.md on GitHub. GitHub builds the anchor from the heading text without backticks.
+ * The index is a list, not a table, because Biome pads Markdown tables and the check would fail.
+ */
+const REFERENCE_URL = 'https://github.com/aranx-ai/aranx-cli/blob/main/docs/commands.md';
+const README_START = '<!-- commands:start -->';
+const README_END = '<!-- commands:end -->';
+
+const visible = commands.filter((command) => !command.hidden);
+const indexRows = groups
+  .map((group) => {
+    const actions = visible.filter((command) => command.group === group.name);
+    if (actions.length === 0) return undefined;
+    const links = actions.map(
+      (command) => `[${command.action}](${REFERENCE_URL}#aranx-${command.group}-${command.action})`,
+    );
+    return `- \`${group.name}\`: ${links.join(', ')}`;
+  })
+  .filter((row) => row !== undefined);
+
+const index = [
+  README_START,
+  `${visible.length} API commands in ${indexRows.length} groups, generated from ${specInfo.title} ${specInfo.version}. Each name links to its flags in the [command reference](${REFERENCE_URL}).`,
+  '',
+  ...indexRows,
+  README_END,
+].join('\n');
+
+const readmePath = resolve(root, 'README.md');
+const readme = await readFile(readmePath, 'utf8');
+const start = readme.indexOf(README_START);
+const end = readme.indexOf(README_END);
+if (start === -1 || end < start) {
+  throw new Error(`README.md needs the markers ${README_START} and ${README_END}`);
+}
+await writeFile(readmePath, readme.slice(0, start) + index + readme.slice(end + README_END.length));
+process.stdout.write('Wrote the command index in README.md\n');
