@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-08
+
 ### Added
 
 - `aranx seo visibility-keywords` lists the Google keywords a website ranks for in positions 1 to 50, with `--position` and `--all`.
