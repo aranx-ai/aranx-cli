@@ -5,9 +5,10 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch:
 
+# GITHUB_TOKEN may not open pull requests in this org, so the job reports drift in an issue.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  issues: write
 
 concurrency:
   group: spec-sync
@@ -40,27 +41,45 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         continue-on-error: true
         run: pnpm typecheck && pnpm test && pnpm build
-      - name: Open or update the pull request
+      - name: Open or update the drift issue
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_OUTCOME: ${{ steps.test.outcome }}
         run: |
-          branch=spec-sync
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C "$branch"
-          git add spec src/generated docs/commands.md
-          git commit -m "Sync the command table with docs.aranx.com/openapi.json"
-          git push --force origin "$branch"
-          body="Regenerated from https://docs.aranx.com/openapi.json by the spec-sync workflow.
-
-          Typecheck, tests, and build: ${TEST_OUTCOME}.
-
-          Check the new command names in docs/commands.md. Rename any that read badly in src/overrides.ts.
-          CI does not run on pull requests opened with GITHUB_TOKEN. Close and reopen this pull request to start it."
-          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
-            gh pr edit "$branch" --body "$body"
+          title="The API spec changed"
+          {
+            echo "https://docs.aranx.com/openapi.json no longer matches spec/openapi.json (spec-sync run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            echo
+            echo "Typecheck, tests, and build on the regenerated code: ${TEST_OUTCOME}."
+            echo
+            echo "To update: \`pnpm generate && pnpm run docs\`, rename any command that reads badly in src/overrides.ts, then open a pull request."
+            echo
+            echo '```'
+            git diff --stat -- spec src/generated docs/commands.md
+            echo '```'
+            echo
+            echo '<details><summary>docs/commands.md diff</summary>'
+            echo
+            echo '```diff'
+            git diff -- docs/commands.md | head -c 50000
+            echo '```'
+            echo
+            echo '</details>'
+          } > "$RUNNER_TEMP/body.md"
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr create --head "$branch" --base main --title "Sync with the API spec" --body "$body"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
+      - name: Close the drift issue when the spec matches
+        if: steps.diff.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="The API spec changed"
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue close "$number" --reason completed --comment "spec/openapi.json matches docs.aranx.com again."
           fi
