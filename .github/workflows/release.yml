@@ -39,29 +39,17 @@ jobs:
           echo "dist-tag=$tag" >> "$GITHUB_OUTPUT"
           echo "npm dist-tag: $tag"
       - name: Publish to npm
-        # Trusted publishing (OIDC) needs npm 11.5.1 or later (11.21.0 for dist-tag) and no token. When the
-        # NPM_TOKEN secret is set, it is used instead.
+        # Trusted publishing (OIDC) needs npm 11.5.1 or later (11.21.0 for dist-tag) and no token.
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ steps.tag.outputs.dist-tag }}
         run: |
           npm install --global npm@11
-          if [ -n "$NPM_TOKEN" ]; then
-            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$RUNNER_TEMP/.npmrc"
-            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc"
-          fi
           npm publish ./aranx-*.tgz --provenance --access public --tag "$DIST_TAG"
       - name: Point latest at the prerelease while no stable version exists
         # Without this, `npm install @aranx/cli` keeps installing the first beta. Needs
         # "Allow npm dist-tag" on the trusted publisher. Stops once a stable version is latest.
         if: steps.tag.outputs.dist-tag == 'beta'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$RUNNER_TEMP/.npmrc"
-            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc"
-          fi
           name="$(node -p "require('./package.json').name")"
           version="$(node -p "require('./package.json').version")"
           current="$(npm view "$name" dist-tags.latest 2>/dev/null || true)"
